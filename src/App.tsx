@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Flame, Snowflake, Bell, Crown, Home, Compass, MessageCircle, Trophy, User,
-  Star, Plus, Search, Lock, Camera, GraduationCap, LogOut, Bot
+  Star, Plus, Search, Lock, Camera, GraduationCap, LogOut, Bot, Eye, EyeOff, X
 } from 'lucide-react';
 import { supabase, SUPER_ADMIN_EMAIL } from './supabase';
 import { Lang, TRANSLATIONS } from './i18n';
@@ -52,6 +52,9 @@ export default function App() {
   const [showReportModal, setShowReportModal] = useState(false);
   const [showTeacherModal, setShowTeacherModal] = useState(false);
   const [showNotifs, setShowNotifs] = useState(false);
+    const [showPass, setShowPass] = useState(false);
+  const [showStreakModal, setShowStreakModal] = useState(false);
+
   const [showAi, setShowAi] = useState(false);
   const [aiPrompt, setAiPrompt] = useState('');
   const [aiReply, setAiReply] = useState('Ask me any A/L, O/L, or study planning question!');
@@ -132,7 +135,13 @@ export default function App() {
                   <input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Your Name (e.g. Kavindu)" className="w-full rounded-xl border border-white/10 bg-[#070B16] px-3.5 py-2.5 text-xs text-white" required />
                 )}
                 <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" className="w-full rounded-xl border border-white/10 bg-[#070B16] px-3.5 py-2.5 text-xs text-white" required />
-                <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (min 6 chars)" className="w-full rounded-xl border border-white/10 bg-[#070B16] px-3.5 py-2.5 text-xs text-white" required />
+                               <div className="relative">
+                  <input type={showPass ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (min 6 chars)" className="w-full rounded-xl border border-white/10 bg-[#070B16] px-3.5 py-2.5 pr-10 text-xs text-white" required />
+                  <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-2.5 text-slate-400 hover:text-white">
+                    {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+
                 {authMsg && <p className="text-xs text-amber-300">{authMsg}</p>}
                 <button type="submit" className="w-full rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 py-3 text-xs font-extrabold text-white shadow-lg">
                   {t.joinFree}
@@ -219,8 +228,9 @@ export default function App() {
             {(isPro || isAdmin) && <span className="rounded-full bg-amber-400 px-1.5 py-0.5 text-[9px] font-black text-slate-950">👑 PRO</span>}
           </div>
           <div className="flex items-center gap-2 text-xs">
-            <span className="rounded-full bg-orange-500/15 px-2.5 py-1 font-bold text-orange-300">🔥 {streak}</span>
-            <span className="rounded-full bg-sky-500/15 px-2.5 py-1 font-bold text-sky-300">💎 {freezes}</span>
+                        <button onClick={() => setShowStreakModal(true)} className="rounded-full bg-orange-500/15 px-2.5 py-1 font-bold text-orange-300 hover:bg-orange-500/25">🔥 {streak}</button>
+            <button onClick={() => setShowStreakModal(true)} className="rounded-full bg-sky-500/15 px-2.5 py-1 font-bold text-sky-300 hover:bg-sky-500/25">💎 {freezes}</button>
+
             <button onClick={() => setShowNotifs(!showNotifs)} className="relative rounded-full bg-white/5 p-1.5 text-slate-300">
               <Bell className="h-4 w-4" />
               <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-rose-500" />
@@ -235,7 +245,21 @@ export default function App() {
         )}
       </header>
 
-      <main className="mx-auto max-w-2xl px-4 pt-4 space-y-5">
+            <main className="mx-auto max-w-2xl px-4 pt-6 space-y-5">
+        {showStreakModal && (
+          <div className="rounded-3xl border border-orange-500/30 bg-[#0D1429] p-4 text-xs shadow-xl">
+            <div className="flex items-center justify-between">
+              <p className="font-extrabold text-orange-300">🔥 {streak}-Day Study Streak & 💎 {freezes} Streak Freeze</p>
+              <button onClick={() => setShowStreakModal(false)} className="rounded-full bg-white/10 p-1"><X className="h-3.5 w-3.5" /></button>
+            </div>
+            <p className="mt-1.5 text-slate-300">Study at least 25 minutes daily to keep your flame alive! Use a 💎 Streak Freeze if you miss a day.</p>
+            <div className="mt-3 flex gap-2">
+              <button onClick={() => { if (xp >= 200) { setXp(xp - 200); setFreezes(freezes + 1); } }} className="rounded-xl bg-sky-500/20 px-3 py-1.5 font-bold text-sky-300">💎 Buy Freeze (200 XP)</button>
+              <button onClick={() => { setShowStreakModal(false); setShowProModal(true); }} className="rounded-xl bg-amber-400/20 px-3 py-1.5 font-bold text-amber-300">👑 Get 5 Freezes with Pro</button>
+            </div>
+          </div>
+        )}
+
         {tab === 'home' && (
           <>
             <div className="flex items-center justify-between">
