@@ -76,36 +76,74 @@ export function StudyReportModal({ user, logs, onClose, onOpenPro }: ReportProps
 }
 export function ProUpgradeModal({ onClose, onActivateDemo }: { onClose: () => void; onActivateDemo: () => void }) {
   const [plan, setPlan] = useState<'monthly' | 'quarterly'>('monthly');
+  const [payTab, setPayTab] = useState<'qr' | 'bank'>('qr');
+  const [slipRef, setSlipRef] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-3xl border border-amber-500/30 bg-[#0B1021] p-6 text-slate-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
+      <div className="glass-card w-full max-w-md rounded-3xl border-amber-400/30 p-5 text-slate-100">
         <div className="mb-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-3 py-1 text-xs font-bold text-amber-300"><Crown className="h-3.5 w-3.5" /> VELOSTUDY PRO (LKR)</span>
-          <button onClick={onClose} className="rounded-full bg-white/10 p-1.5"><X className="h-4 w-4" /></button>
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-3 py-1 text-xs font-bold text-amber-300">
+            <Crown className="h-3.5 w-3.5" /> VELOSTUDY PRO
+          </span>
+          <button onClick={onClose} className="rounded-full bg-white/10 p-1.5 hover:bg-white/20"><X className="h-4 w-4" /></button>
         </div>
-        <h3 className="text-xl font-extrabold">Study with 100% Discipline</h3>
-        <div className="my-4 grid grid-cols-2 gap-2.5">
-          <button onClick={() => setPlan('monthly')} className={`rounded-2xl border p-3 text-left ${plan === 'monthly' ? 'border-amber-400 bg-amber-500/10' : 'border-white/10 bg-white/5'}`}>
-            <p className="text-xs text-slate-300">1 Month</p>
-            <p className="mt-1 text-xl font-black">Rs. 490</p>
+
+        <h3 className="font-serif-display text-3xl text-white">Study with <span className="italic text-amber-300">100% Discipline</span></h3>
+
+        <div className="my-3 grid grid-cols-2 gap-2">
+          <button onClick={() => setPlan('monthly')} className={`rounded-2xl border p-3 text-left transition ${plan === 'monthly' ? 'border-amber-400 bg-amber-400/15' : 'border-white/10 bg-white/5'}`}>
+            <p className="text-[11px] text-slate-300">1 Month Access</p>
+            <p className="mt-0.5 font-mono text-lg font-extrabold text-white">Rs. 490</p>
           </button>
-          <button onClick={() => setPlan('quarterly')} className={`rounded-2xl border p-3 text-left ${plan === 'quarterly' ? 'border-amber-400 bg-amber-500/10' : 'border-white/10 bg-white/5'}`}>
-            <p className="text-xs text-amber-300">3 Months (Save 20%)</p>
-            <p className="mt-1 text-xl font-black">Rs. 1,190</p>
+          <button onClick={() => setPlan('quarterly')} className={`rounded-2xl border p-3 text-left transition ${plan === 'quarterly' ? 'border-amber-400 bg-amber-400/15' : 'border-white/10 bg-white/5'}`}>
+            <p className="text-[11px] text-amber-300">3 Months (Save 20%)</p>
+            <p className="mt-0.5 font-mono text-lg font-extrabold text-white">Rs. 1,190</p>
           </button>
         </div>
-        <div className="mb-5 space-y-2 text-xs text-slate-200">
-          {['📹 Live Desk Camera (Bubble & Square Grid)', '👑 Gold Pro Crown Badge everywhere', '📥 Downloadable PNG Study Reports', '⏰ 5-Min Strict Pre-Session Study Alarms', '🔐 Unlimited Private Rooms + Secret PINs'].map((f) => (
+
+        <div className="mb-3 space-y-1.5 text-xs text-slate-200">
+          {['🎥 Live Desk Camera (Bubble & Square Grid)', '👑 Gold Pro Crown Badge & Verified 5★ Reviews', '📊 Downloadable PNG Verified Study Reports', '📈 Unlimited Study History & Analytics'].map((f) => (
             <div key={f} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" /><span>{f}</span></div>
           ))}
         </div>
-        <button onClick={onActivateDemo} className="w-full rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 py-3 text-sm font-black text-slate-950">
-          Pay {plan === 'monthly' ? 'Rs. 490' : 'Rs. 1,190'} via PayHere / LankaQR →
+
+        <div className="mb-3 rounded-2xl border border-white/10 bg-[#050814]/80 p-3 text-xs">
+          <div className="mb-2 grid grid-cols-2 gap-1 rounded-xl bg-white/5 p-1 text-[11px] font-bold">
+            <button onClick={() => setPayTab('qr')} className={`rounded-lg py-1.5 ${payTab === 'qr' ? 'bg-indigo-500 text-white' : 'text-slate-400'}`}>LankaQR / PayHere</button>
+            <button onClick={() => setPayTab('bank')} className={`rounded-lg py-1.5 ${payTab === 'bank' ? 'bg-indigo-500 text-white' : 'text-slate-400'}`}>Bank Transfer</button>
+          </div>
+          {payTab === 'qr' ? (
+            <p className="text-[11px] text-slate-300">Scan LankaQR via Genie, FriMi, or any Sri Lankan Banking App for <span className="font-bold text-amber-300">{plan === 'monthly' ? 'Rs. 490' : 'Rs. 1,190'}</span> and enter your Ref No below.</p>
+          ) : (
+            <p className="text-[11px] text-slate-300">Bank: <span className="font-bold text-white">BOC / Commercial Bank</span> • Acc: <span className="font-mono text-amber-300">8012459821</span> • Name: <span className="text-white">VeloStudy LK</span></p>
+          )}
+          <div className="mt-2.5 flex gap-2">
+            <input value={slipRef} onChange={(e) => setSlipRef(e.target.value)} placeholder="Enter Slip / Transaction Ref No..." className="flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none" />
+            <button
+              onClick={() => {
+                if (!slipRef.trim()) return;
+                const reqs = JSON.parse(localStorage.getItem('velostudy_pro_reqs') || '[]');
+                localStorage.setItem('velostudy_pro_reqs', JSON.stringify([{ ref: slipRef.trim(), plan, date: new Date().toLocaleDateString() }, ...reqs]));
+                setSubmitted(true);
+              }}
+              className="rounded-xl bg-emerald-500 px-3 py-2 text-xs font-extrabold text-slate-950"
+            >
+              Submit
+            </button>
+          </div>
+          {submitted && <p className="mt-2 text-[11px] font-bold text-emerald-400">✓ Payment Slip Submitted! Admin will verify & activate your Pro Crown shortly.</p>}
+        </div>
+
+        <button onClick={onActivateDemo} className="w-full rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 py-3 text-xs font-extrabold text-slate-950 shadow-lg">
+          ⚡ Instant Demo Pro Activation ({plan === 'monthly' ? 'Rs. 490' : 'Rs. 1,190'})
         </button>
       </div>
     </div>
   );
 }
+
 
 const TOP_30 = Array.from({ length: 30 }, (_, i) => ({
   rank: i + 1,
