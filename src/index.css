@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #070B16;
+    color: #F1F5F9;
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Sinhala', 'Noto Sans Tamil', sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+.calm-stars {
+  background-image: 
+    radial-gradient(1px 1px at 20px 30px, rgba(255, 255, 255, 0.28), rgba(0,0,0,0)),
+    radial-gradient(1.5px 1.5px at 90px 140px, rgba(165, 180, 252, 0.25), rgba(0,0,0,0)),
+    radial-gradient(1px 1px at 210px 80px, rgba(255, 255, 255, 0.22), rgba(0,0,0,0)),
+    radial-gradient(1.5px 1.5px at 310px 210px, rgba(196, 181, 253, 0.2), rgba(0,0,0,0));
+  background-size: 360px 280px;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 9999px;
+}
