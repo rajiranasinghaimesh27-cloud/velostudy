@@ -71,6 +71,9 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
   const [tIn, setTIn] = useState('');
   const [msgs, setMsgs] = useState([{ id: '1', sender: 'Kavindu_AL', text: 'Quiet focus session 📚', pro: true }]);
   const [cIn, setCIn] = useState('');
+    const [dailyGoalHrs, setDailyGoalHrs] = useState<number>(() => Number(localStorage.getItem('velostudy_goal_hrs') || '4'));
+  const [prevTodayMins] = useState<number>(() => Number(localStorage.getItem('velostudy_today_mins') || '0'));
+
   const isAdmin = user.email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
 
   useEffect(() => {
@@ -189,6 +192,27 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
         </div>
       </div>
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                {(() => {
+          const totalMins = prevTodayMins + Math.floor(doneSecs / 60);
+          const goalMins = Math.max(60, dailyGoalHrs * 60);
+          const pct = Math.min(100, Math.round((totalMins / goalMins) * 100));
+          return (
+            <div className="mx-auto max-w-md rounded-2xl border border-indigo-500/25 bg-[#0C1224] p-3.5 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-indigo-300">🎯 Daily Goal: {Math.floor(totalMins / 60)}h {totalMins % 60}m / {dailyGoalHrs}h ({pct}%)</span>
+                <div className="flex items-center gap-1">
+                  {[2, 4, 6, 8].map((h) => (
+                    <button key={h} onClick={() => { setDailyGoalHrs(h); localStorage.setItem('velostudy_goal_hrs', String(h)); }} className={`rounded-md px-2 py-0.5 font-bold ${dailyGoalHrs === h ? 'bg-indigo-500 text-white' : 'bg-white/5 text-slate-400'}`}>{h}h</button>
+                  ))}
+                </div>
+              </div>
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/10">
+                <div className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all" style={{ width: `${pct}%` }} />
+              </div>
+            </div>
+          );
+        })()}
+
         <div className="mx-auto max-w-md rounded-3xl border border-white/10 bg-[#0C1224] p-5 text-center">
           <div className="mb-2 flex justify-center gap-2">
             {[25, 50, 90].map((m) => <button key={m} onClick={() => { setPreset(m); setSecs(m * 60); setRun(true); }} className={`rounded-full px-3 py-1 text-xs font-semibold ${preset === m ? 'bg-indigo-500 text-white' : 'bg-white/5 text-slate-400'}`}>{m}m</button>)}
@@ -283,11 +307,7 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
                   ))}
                 </div>
               )}
-              {soundOn && !(aMode === 'personal' && pYt === 'rain-synth') && (
-                <div className="overflow-hidden rounded-xl border border-white/10">
-                  <iframe className="h-24 w-full" src={`https://${['www', 'youtube', 'com'].join('.')}/embed/${ytId}?autoplay=1&playsinline=1`} allow="autoplay; encrypted-media" title="Calm Study Stream" />
-                </div>
-              )}
+              
 
             </div>
           )}
@@ -303,6 +323,13 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
               <div className="flex gap-1.5"><input value={cIn} onChange={(e) => setCIn(e.target.value)} placeholder="Encourage..." className="flex-1 rounded-lg bg-[#070B16] px-2.5 py-1.5" /><button onClick={() => { if (cIn.trim()) { setMsgs([...msgs, { id: String(Date.now()), sender: user.name, text: cIn, pro: user.isPro }]); setCIn(''); } }} className="rounded-lg bg-indigo-500 px-3 font-bold">Send</button></div>
             </div>
           )}
+                            {soundOn && !(aMode === 'personal' && pYt === 'rain-synth') && (
+            <div className={`mt-2.5 overflow-hidden rounded-xl border border-white/10 ${tab === 'sound' ? 'block' : 'hidden'}`}>
+              <iframe className="h-24 w-full" src={`https://${['www', 'youtube', 'com'].join('.')}/embed/${ytId}?autoplay=1&playsinline=1`} allow="autoplay; encrypted-media" title="Calm Study Stream" />
+            </div>
+          )}
+
+
         </div>
       </div>
 
