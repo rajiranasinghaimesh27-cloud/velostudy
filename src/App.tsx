@@ -621,38 +621,105 @@ export default function App() {
             ))}
           </div>
         )}
-        {tab === 'ranking' && (
-          <div className="space-y-4">
-            <div className="rounded-3xl border border-amber-500/20 bg-gradient-to-b from-[#131A38] to-[#0B1021] p-5 text-center">
-              <p className="text-xs font-bold uppercase tracking-widest text-amber-300">Monthly Leaderboard • 2026-12</p>
-              <div className="mt-4 grid grid-cols-3 items-end gap-2">
-                <div className="rounded-2xl bg-white/5 p-3"><div className="text-2xl">🥈</div><p className="mt-1 text-xs font-bold">Nethmi</p><p className="font-mono text-[11px] text-slate-400">399:45</p></div>
-                <div className="rounded-2xl border border-amber-400/50 bg-amber-500/10 p-4"><div className="text-3xl">👑</div><p className="mt-1 text-xs font-extrabold text-amber-300">#1 Kavindu</p><p className="font-mono text-xs text-white">433:04</p></div>
-                <div className="rounded-2xl bg-white/5 p-3"><div className="text-2xl">🥉</div><p className="mt-1 text-xs font-bold">Sahan</p><p className="font-mono text-[11px] text-slate-400">387:34</p></div>
+                  {tab === 'ranking' && (
+            <div className="space-y-4">
+              <div className="glass-card rounded-3xl p-5 text-center">
+                <span className="rounded-full bg-amber-400/15 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-amber-300">
+                  Monthly Leaderboard • 2026-12
+                </span>
+                <h2 className="font-serif-display mt-2 text-3xl text-white">
+                  Top <span className="italic text-amber-300">Disciplined</span> Scholars
+                </h2>
+
+                <div className="my-3 flex justify-center gap-1.5 rounded-2xl bg-[#050814]/80 p-1 text-xs font-bold">
+                  {(['lk', 'global', 'friends'] as const).map((f) => (
+                    <button
+                      key={f}
+                      onClick={() => setRankFilter(f)}
+                      className={`flex-1 rounded-xl py-2 transition ${
+                        rankFilter === f ? 'bg-indigo-500 text-white shadow' : 'text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {f === 'lk' ? '🇱🇰 Sri Lanka' : f === 'global' ? '🌍 Global' : '👥 Friends'}
+                    </button>
+                  ))}
+                </div>
+
+                {(() => {
+                  const podium =
+                    rankFilter === 'lk'
+                      ? [
+                          { r: '#2', n: 'Nethmi_Bio', h: '399:45', m: '🥈' },
+                          { r: '#1', n: 'Kavindu_AL', h: '433:04', m: '👑' },
+                          { r: '#3', n: 'Sahan_IT', h: '387:34', m: '🥉' },
+                        ]
+                      : rankFilter === 'global'
+                      ? [
+                          { r: '#2', n: 'Yuki_Tokyo', h: '468:12', m: '🥈' },
+                          { r: '#1', n: 'Minjun_KR', h: '512:40', m: '👑' },
+                          { r: '#3', n: 'Aarav_IIT', h: '449:05', m: '🥉' },
+                        ]
+                      : [
+                          { r: '#2', n: 'Nethmi Silva', h: '42:10', m: '🥈' },
+                          { r: '#1', n: 'Kavindu Perera', h: '54:20', m: '👑' },
+                          { r: '#3', n: sessionUser.name, h: `${String(Math.floor(weekMins / 60)).padStart(2, '0')}:${String(weekMins % 60).padStart(2, '0')}`, m: '🥉' },
+                        ];
+                  return (
+                    <div className="mt-4 grid grid-cols-3 items-end gap-2">
+                      <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
+                        <div className="text-2xl">{podium[0].m}</div>
+                        <p className="mt-1 truncate text-xs font-bold text-white">{podium[0].n}</p>
+                        <p className="font-mono text-[11px] text-slate-400">{podium[0].h}</p>
+                      </div>
+                      <div className="rounded-2xl border border-amber-400/40 bg-gradient-to-b from-amber-400/20 to-amber-500/5 p-4 shadow-lg">
+                        <div className="text-3xl">{podium[1].m}</div>
+                        <p className="mt-1 truncate text-xs font-extrabold text-amber-300">{podium[1].r} {podium[1].n}</p>
+                        <p className="font-mono text-xs font-bold text-white">{podium[1].h}</p>
+                      </div>
+                      <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
+                        <div className="text-2xl">{podium[2].m}</div>
+                        <p className="mt-1 truncate text-xs font-bold text-white">{podium[2].n}</p>
+                        <p className="font-mono text-[11px] text-slate-400">{podium[2].h}</p>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
-              <div className="mt-4 flex justify-center gap-1.5 text-xs">
-                {(['lk', 'global', 'friends'] as const).map((f) => (
-                  <button key={f} onClick={() => setRankFilter(f)} className={`rounded-full px-3 py-1 font-semibold capitalize ${rankFilter === f ? 'bg-indigo-500 text-white' : 'bg-white/5 text-slate-400'}`}>
-                    {f === 'lk' ? '🇱🇰 Sri Lanka' : f === 'global' ? '🌍 Global' : 'Friends'}
-                  </button>
+
+              <div className="glass-card space-y-2 rounded-3xl p-4 text-xs">
+                {(rankFilter === 'lk'
+                  ? [
+                      { r: '#4', n: 'Tharushi_OL 👑', h: '342:10', s: 27, me: false },
+                      { r: '#5', n: 'Dinesh_Med', h: '318:50', s: 19, me: false },
+                      { r: '#14', n: `${sessionUser.name} (You)`, h: `${String(Math.floor(weekMins / 60)).padStart(2, '0')}:${String(weekMins % 60).padStart(2, '0')}`, s: streak, me: true },
+                    ]
+                  : rankFilter === 'global'
+                  ? [
+                      { r: '#4', n: 'Elena_UK 👑', h: '412:30', s: 41, me: false },
+                      { r: '#5', n: 'Lucas_DE', h: '395:15', s: 33, me: false },
+                      { r: '#128', n: `${sessionUser.name} (You)`, h: `${String(Math.floor(weekMins / 60)).padStart(2, '0')}:${String(weekMins % 60).padStart(2, '0')}`, s: streak, me: true },
+                    ]
+                  : [
+                      { r: '#4', n: 'Sahan Jayawardena', h: '14:25', s: 9, me: false },
+                    ]
+                ).map((x) => (
+                  <div
+                    key={x.r}
+                    className={`flex items-center justify-between rounded-2xl px-3.5 py-3 ${
+                      x.me ? 'border border-indigo-400/40 bg-indigo-500/15' : 'bg-white/5'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-mono font-extrabold text-indigo-300">{x.r}</span>
+                      <span className="font-bold text-white">{x.n}</span>
+                    </div>
+                    <span className="font-mono text-slate-300">{x.h} • 🔥{x.s}</span>
+                  </div>
                 ))}
               </div>
             </div>
+          )}
 
-            <div className="rounded-2xl border border-white/10 glass-card p-4 text-xs space-y-2">
-              {[
-                { r: '#4', n: 'Tharushi_OL 👑', h: '342:10', s: 27 },
-                { r: '#5', n: 'Dinesh_Med', h: '318:50', s: 19 },
-                { r: '#14', n: `${sessionUser.name} (You)`, h: '18:40', s: streak },
-              ].map((x) => (
-                <div key={x.r} className="flex items-center justify-between rounded-xl bg-white/5 px-3 py-2.5">
-                  <span><strong className="text-indigo-300">{x.r}</strong> {x.n}</span>
-                  <span className="font-mono text-slate-300">{x.h} • 🔥{x.s}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
 
         {tab === 'you' && (
           <div className="space-y-4">
