@@ -342,8 +342,39 @@ export default function App() {
                 <GraduationCap className="h-3.5 w-3.5" /> {t.teacherHub}
               </button>
             </div>
+                      <div className="glass-card relative overflow-hidden rounded-3xl p-5">
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-300">
+                  Midnight Sanctuary
+                </span>
+                <h2 className="font-serif-display mt-1.5 text-3xl text-white">
+                  Ready to <span className="italic text-purple-300">lock in?</span>
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-400">Jump straight into a solo or live desk-cam session.</p>
+              </div>
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/30 to-pink-500/30 text-2xl">
+                🪐
+              </div>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-2.5">
+              <button
+                onClick={() => setActiveRoom({ id: 'solo-25', name: 'Solo 25m Sprint', subtitle: 'Pomodoro Focus', category: 'country', members: 1, isPrivate: false })}
+                className="neon-btn rounded-2xl py-3 text-xs font-extrabold text-white transition hover:opacity-95"
+              >
+                ⚡ Start 25m Focus
+              </button>
+              <button
+                onClick={() => setTab('rooms')}
+                className="rounded-2xl border border-white/15 bg-white/5 py-3 text-xs font-bold text-white transition hover:bg-white/10"
+              >
+                🎥 Join Live Rooms
+              </button>
+            </div>
+          </div>
 
-                      <div className="rounded-3xl border border-white/10 bg-[#0D1326] p-5 shadow-xl">
+
+                      <div className="rounded-3xl border border-white/10 glass-card p-5 shadow-xl">
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-xs font-medium text-slate-400">
