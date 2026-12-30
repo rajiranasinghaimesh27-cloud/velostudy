@@ -25,7 +25,7 @@ const PRO_REVIEWS = [
 ];
 
 export default function App() {
-  const [lang, setLang] = useState<Lang>('si');
+    const [lang, setLang] = useState<Lang>('en');
   const t = TRANSLATIONS[lang];
   const [sessionUser, setSessionUser] = useState<{ id: string; email: string; name: string } | null>(null);
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('signup');
@@ -109,7 +109,7 @@ export default function App() {
             <span className="text-lg font-extrabold tracking-tight">VeloStudy</span>
           </div>
           <div className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 p-1 text-xs">
-            {(['si', 'ta', 'en'] as Lang[]).map((l) => (
+                        {(['en', 'si', 'ta'] as Lang[]).map((l) => (
               <button key={l} onClick={() => setLang(l)} className={`rounded-full px-2.5 py-1 font-semibold ${lang === l ? 'bg-indigo-500 text-white' : 'text-slate-400'}`}>
                 {l === 'si' ? 'සිංහල' : l === 'ta' ? 'தமிழ்' : 'EN'}
               </button>
@@ -264,7 +264,8 @@ export default function App() {
           <>
             <div className="flex items-center justify-between">
               <div className="flex gap-1 rounded-full bg-white/5 p-1 text-[11px]">
-                {(['si', 'ta', 'en'] as Lang[]).map((l) => (
+                            {(['en', 'si', 'ta'] as Lang[]).map((l) => (
+
                   <button key={l} onClick={() => setLang(l)} className={`rounded-full px-2.5 py-0.5 font-semibold ${lang === l ? 'bg-indigo-500 text-white' : 'text-slate-400'}`}>
                     {l === 'si' ? 'සිංහල' : l === 'ta' ? 'தமிழ்' : 'EN'}
                   </button>
