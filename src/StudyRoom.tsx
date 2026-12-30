@@ -84,37 +84,46 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
   };
 
   const flipCam = () => startCamera(facing === 'environment' ? 'user' : 'environment');
+    const stopRain = () => {
+    audioCtxRef.current?.close();
+    audioCtxRef.current = null;
+  };
+
+  const startRain = () => {
+    stopRain();
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const ctx = new AudioCtx();
+      const bufferSize = 2 * ctx.sampleRate;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (lastOut + 0.02 * white) / 1.02;
+        lastOut = data[i];
+        data[i] *= 0.16;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+      noise.connect(ctx.destination);
+      noise.start();
+      audioCtxRef.current = ctx;
+    } catch {}
+  };
+
   const toggleSound = () => {
     if (soundOn) {
-      audioCtxRef.current?.close();
-      audioCtxRef.current = null;
+      stopRain();
       setSoundOn(false);
     } else {
-      try {
-        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-        const ctx = new AudioCtx();
-        const bufferSize = 2 * ctx.sampleRate;
-        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        let lastOut = 0;
-        for (let i = 0; i < bufferSize; i++) {
-          const white = Math.random() * 2 - 1;
-          data[i] = (lastOut + 0.02 * white) / 1.02;
-          lastOut = data[i];
-          data[i] *= 0.18;
-        }
-        const noise = ctx.createBufferSource();
-        noise.buffer = buffer;
-        noise.loop = true;
-        noise.connect(ctx.destination);
-        noise.start();
-        audioCtxRef.current = ctx;
-        setSoundOn(true);
-      } catch {
-        setSoundOn(true);
-      }
+      if (aMode === 'personal' && pYt === 'rain-synth') startRain();
+      else stopRain();
+      setSoundOn(true);
     }
   };
+
 
   const leave = () => {
     sRef.current?.getTracks().forEach((tr) => tr.stop());
@@ -210,13 +219,14 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
           {tab === 'sound' && (
             <div className="space-y-2.5 text-xs">
               <div className="flex items-center justify-between">
-                <div className="flex gap-1.5">
-                  <button onClick={() => setAMode('group')} className={`rounded-full px-3 py-1 ${aMode === 'group' ? 'bg-indigo-500 text-white' : 'bg-white/5 text-slate-400'}`}>Group</button>
-                  <button onClick={() => setAMode('personal')} className={`rounded-full px-3 py-1 ${aMode === 'personal' ? 'bg-indigo-500 text-white' : 'bg-white/5 text-slate-400'}`}>Personal</button>
+                                <div className="flex gap-1.5">
+                  <button onClick={() => { setAMode('group'); stopRain(); }} className={`rounded-full px-3 py-1 ${aMode === 'group' ? 'bg-indigo-500 text-white' : 'bg-white/5 text-slate-400'}`}>Group</button>
+                  <button onClick={() => { setAMode('personal'); if (soundOn && pYt === 'rain-synth') startRain(); }} className={`rounded-full px-3 py-1 ${aMode === 'personal' ? 'bg-indigo-500 text-white' : 'bg-white/5 text-slate-400'}`}>Personal</button>
                 </div>
                 <button onClick={toggleSound} className={`rounded-full px-3.5 py-1 font-bold ${soundOn ? 'bg-emerald-500 text-slate-950' : 'bg-white/10 text-slate-200'}`}>
-                  {soundOn ? '🔊 Rain Ambient ON' : '▶️ Tap for Calm Rain'}
+                  {soundOn ? '🔊 Sound ON' : '▶️ Play Audio'}
                 </button>
+
               </div>
               {aMode === 'group' && isAdmin && (
                 <div className="flex gap-1.5 rounded-xl bg-white/5 p-2">
@@ -224,16 +234,34 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
                   <button onClick={setAdminYt} className="rounded-lg bg-indigo-500 px-3 py-1 font-bold">Set</button>
                 </div>
               )}
-              {aMode === 'personal' && (
+                            {aMode === 'personal' && (
                 <div className="grid grid-cols-3 gap-2">
-                  {[{ l: '🌧️ Rain', id: 'mPZkdNFkNps' }, { l: '🎹 Lofi', id: 'jfKfPfyJRdk' }, { l: '🔥 Fire', id: 'L_LUpnjgPso' }].map((x) => <button key={x.id} onClick={() => { setPYt(x.id); if (!soundOn) toggleSound(); }} className={`rounded-xl border p-2 ${pYt === x.id ? 'border-indigo-500 bg-indigo-500/20' : 'border-white/10'}`}>{x.l}</button>)}
+                  {[
+                    { l: '🌧️ Rain', id: 'rain-synth' },
+                    { l: '🎹 Lofi', id: 'lTRiuFIWV54' },
+                    { l: '🔥 Fire', id: 'L_LUpnjgPso' },
+                  ].map((x) => (
+                    <button
+                      key={x.id}
+                      onClick={() => {
+                        setPYt(x.id);
+                        setSoundOn(true);
+                        if (x.id === 'rain-synth') startRain();
+                        else stopRain();
+                      }}
+                      className={`rounded-xl border p-2 ${pYt === x.id ? 'border-indigo-500 bg-indigo-500/20' : 'border-white/10'}`}
+                    >
+                      {x.l}
+                    </button>
+                  ))}
                 </div>
               )}
-              {soundOn && (
+              {soundOn && !(aMode === 'personal' && pYt === 'rain-synth') && (
                 <div className="overflow-hidden rounded-xl border border-white/10">
-                                    <iframe className="h-24 w-full" src={`https://${['www', 'youtube', 'com'].join('.')}/embed/${ytId}?autoplay=1&playsinline=1`} allow="autoplay; encrypted-media" title="Calm Study Stream" />
+                  <iframe className="h-24 w-full" src={`https://${['www', 'youtube', 'com'].join('.')}/embed/${ytId}?autoplay=1&playsinline=1`} allow="autoplay; encrypted-media" title="Calm Study Stream" />
                 </div>
               )}
+
             </div>
           )}
           {tab === 'tasks' && (
