@@ -323,11 +323,21 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
               <div className="flex gap-1.5"><input value={cIn} onChange={(e) => setCIn(e.target.value)} placeholder="Encourage..." className="flex-1 rounded-lg bg-[#070B16] px-2.5 py-1.5" /><button onClick={() => { if (cIn.trim()) { setMsgs([...msgs, { id: String(Date.now()), sender: user.name, text: cIn, pro: user.isPro }]); setCIn(''); } }} className="rounded-lg bg-indigo-500 px-3 font-bold">Send</button></div>
             </div>
           )}
-                            {soundOn && !(aMode === 'personal' && pYt === 'rain-synth') && (
-            <div className={`mt-2.5 overflow-hidden rounded-xl border border-white/10 ${tab === 'sound' ? 'block' : 'hidden'}`}>
-              <iframe className="h-24 w-full" src={`https://${['www', 'youtube', 'com'].join('.')}/embed/${ytId}?autoplay=1&playsinline=1`} allow="autoplay; encrypted-media" title="Calm Study Stream" />
+                                      {soundOn && !(aMode === 'personal' && pYt === 'rain-synth') && (
+            <div className="relative mt-2.5 overflow-hidden rounded-xl border border-indigo-500/25 bg-[#070B16] px-3 py-2">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="font-bold text-indigo-300">🎵 {aMode === 'group' ? 'Group Study Stream • Live' : 'Personal Focus Audio • Live'}</span>
+                <span className="text-emerald-400">● Playing</span>
+              </div>
+              <iframe
+                className="pointer-events-none absolute -top-40 left-0 h-1 w-1 opacity-0"
+                src={`https://${['www', 'youtube', 'com'].join('.')}/embed/${ytId}?autoplay=1&playsinline=1`}
+                allow="autoplay; encrypted-media"
+                title="Calm Study Stream"
+              />
             </div>
           )}
+
 
 
         </div>
