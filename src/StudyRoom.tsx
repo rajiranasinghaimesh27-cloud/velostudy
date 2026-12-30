@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Video, VideoOff, Volume2, VolumeX, Play, Pause, RotateCcw, LayoutGrid, Users, Share2, Lock, RefreshCw } from 'lucide-react';
-import { SUPER_ADMIN_EMAIL } from './supabase';
+import { supabase, SUPER_ADMIN_EMAIL } from './supabase';
+
 
 export interface RoomData {
   id: string;
@@ -44,6 +45,25 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
   const [aMode, setAMode] = useState<'group' | 'personal'>('group');
   const [soundOn, setSoundOn] = useState(false);
     const [gYt, setGYt] = useState('lTRiuFIWV54');
+    useEffect(() => {
+    const savedLocal = localStorage.getItem('velostudy_group_yt');
+    if (savedLocal) setGYt(savedLocal);
+    supabase.from('app_settings').select('group_youtube_id').eq('id', 'global').single().then(({ data }) => {
+      if (data?.group_youtube_id) {
+        setGYt(data.group_youtube_id);
+        localStorage.setItem('velostudy_group_yt', data.group_youtube_id);
+      }
+    });
+    const ch = supabase.channel('global-music').on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'app_settings', filter: 'id=eq.global' }, (p) => {
+      const nextId = (p.new as { group_youtube_id?: string }).group_youtube_id;
+      if (nextId) {
+        setGYt(nextId);
+        localStorage.setItem('velostudy_group_yt', nextId);
+      }
+    }).subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, []);
+
   const [pYt, setPYt] = useState('lTRiuFIWV54');
 
   const [ytIn, setYtIn] = useState('');
@@ -131,10 +151,17 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
     onExit(Math.max(1, Math.round(doneSecs / 60)), subj);
   };
 
-  const setAdminYt = () => {
-    const m = ytIn.match(/(?:youtu\.be\/|v=|embed\/)([a-zA-Z0-9_-]{11})/);
-    if (m) { setGYt(m[1]); setYtIn(''); }
+    const setAdminYt = async () => {
+    const m = ytIn.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+    if (m) {
+      const id = m[1];
+      setGYt(id);
+      localStorage.setItem('velostudy_group_yt', id);
+      setYtIn('');
+      await supabase.from('app_settings').upsert({ id: 'global', group_youtube_id: id, updated_at: new Date().toISOString() });
+    }
   };
+
 
   const shareWhatsApp = async () => {
     const text = `Join my VeloStudy room "${room.title}"${room.pin ? ` (PIN: ${room.pin})` : ''} & study together! 📚✨\nhttps://workers.dev`;
