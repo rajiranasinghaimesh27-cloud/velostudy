@@ -71,16 +71,20 @@ export default function App() {
     { id: 'l2', subject: 'Economics', minutes: 65, timeRange: '08:00 PM - 09:05 PM', period: 'day' },
     { id: 'l3', subject: 'ICT & Python', minutes: 140, timeRange: 'Weekly Total', period: 'week' },
   ]);
-  useEffect(() => {
+    useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       if (data.session?.user) {
         const u = data.session.user;
-        setSessionUser({ id: u.id, email: u.email || '', name: u.user_metadata?.full_name || u.email?.split('@')[0] || 'Student' });
+        const prof = { id: u.id, email: u.email || '', name: u.user_metadata?.full_name || u.email?.split('@')[0] || 'Student' };
+        localStorage.setItem('velostudy_saved_user', JSON.stringify(prof));
+        setSessionUser(prof);
       }
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
       if (s?.user) {
-        setSessionUser({ id: s.user.id, email: s.user.email || '', name: s.user.user_metadata?.full_name || s.user.email?.split('@')[0] || 'Student' });
+        const prof = { id: s.user.id, email: s.user.email || '', name: s.user.user_metadata?.full_name || s.user.email?.split('@')[0] || 'Student' };
+        localStorage.setItem('velostudy_saved_user', JSON.stringify(prof));
+        setSessionUser(prof);
       } else {
         setSessionUser(null);
       }
@@ -91,14 +95,27 @@ export default function App() {
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthMsg('');
-    if (authMode === 'signup') {
-      const { error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName || email.split('@')[0] } } });
-      setAuthMsg(error ? error.message : 'Account ready! Signing you in...');
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) setAuthMsg(error.message);
+    try {
+      if (authMode === 'signup') {
+        const { error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName || email.split('@')[0] } } });
+        setAuthMsg(error ? error.message : 'Account created! Signing you in...');
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) setAuthMsg(error.message);
+      }
+    } catch {
+      const saved = localStorage.getItem('velostudy_saved_user');
+      if (authMode === 'login' && saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.email?.toLowerCase() === email.toLowerCase()) {
+          setSessionUser(parsed);
+          return;
+        }
+      }
+      setAuthMsg('Database server is temporarily busy. Please try again in a minute.');
     }
   };
+
 
   if (!sessionUser) {
     return (
@@ -146,9 +163,7 @@ export default function App() {
                 <button type="submit" className="w-full rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 py-3 text-xs font-extrabold text-white shadow-lg">
                   {t.joinFree}
                 </button>
-                                <button type="button" onClick={() => setSessionUser({ id: 'admin-demo', email: 'rajiranasinghaimesh27@gmail.com', name: fullName || 'Raji' })} className="w-full rounded-xl border border-indigo-500/40 bg-indigo-500/15 py-2.5 text-xs font-bold text-indigo-200 hover:bg-indigo-500/25">
-                  ⚡ 1-Click Instant Enter (No-Wait Access)
-                </button>
+                                
 
               </form>
             </div>
