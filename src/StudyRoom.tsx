@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Video, VideoOff, Volume2, VolumeX, Play, Pause, RotateCcw, LayoutGrid, Users, Share2, Lock } from 'lucide-react';
+import { ArrowLeft, Video, VideoOff, Volume2, VolumeX, Play, Pause, RotateCcw, LayoutGrid, Users, Share2, Lock, RefreshCw } from 'lucide-react';
 import { SUPER_ADMIN_EMAIL } from './supabase';
 
 export interface RoomData {
@@ -31,15 +31,18 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
   const [view, setView] = useState<'bubbles' | 'grid'>('bubbles');
   const [tab, setTab] = useState<'sound' | 'tasks' | 'chat'>('sound');
   const [cam, setCam] = useState(false);
+  const [facing, setFacing] = useState<'environment' | 'user'>('environment');
   const vRef = useRef<HTMLVideoElement | null>(null);
   const sRef = useRef<MediaStream | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+
   const [preset, setPreset] = useState(50);
   const [secs, setSecs] = useState(50 * 60);
   const [run, setRun] = useState(true);
   const [doneSecs, setDoneSecs] = useState(0);
   const [subj, setSubj] = useState('Accounting / General');
   const [aMode, setAMode] = useState<'group' | 'personal'>('group');
-  const [mute, setMute] = useState(false);
+  const [soundOn, setSoundOn] = useState(false);
   const [gYt, setGYt] = useState(room.youtubeId || 'jfKfPfyJRdk');
   const [pYt, setPYt] = useState('jfKfPfyJRdk');
   const [ytIn, setYtIn] = useState('');
@@ -55,26 +58,86 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
     return () => clearInterval(t);
   }, [run]);
 
-  useEffect(() => () => sRef.current?.getTracks().forEach((tr) => tr.stop()), []);
+  useEffect(() => () => {
+    sRef.current?.getTracks().forEach((tr) => tr.stop());
+    audioCtxRef.current?.close();
+  }, []);
 
-  const toggleCam = async () => {
-    if (!user.isPro && !isAdmin) return onOpenPro();
-    if (cam) { sRef.current?.getTracks().forEach((tr) => tr.stop()); sRef.current = null; setCam(false); }
-    else {
-      try {
-        const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-        sRef.current = s; setCam(true);
-        setTimeout(() => { if (vRef.current) vRef.current.srcObject = s; }, 100);
-      } catch { alert('Camera unavailable'); }
+  const startCamera = async (mode: 'environment' | 'user') => {
+    sRef.current?.getTracks().forEach((tr) => tr.stop());
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: mode }, audio: false });
+      sRef.current = s;
+      setCam(true);
+      setFacing(mode);
+      setTimeout(() => { if (vRef.current) vRef.current.srcObject = s; }, 100);
+    } catch {
+      alert('Camera permission denied or unavailable.');
     }
   };
 
-  const leave = () => { sRef.current?.getTracks().forEach((tr) => tr.stop()); onExit(Math.max(1, Math.round(doneSecs / 60)), subj); };
-  const setAdminYt = () => { const m = ytIn.match(/(?:youtu\.be\/|v=|embed\/)([a-zA-Z0-9_-]{11})/); if (m) { setGYt(m[1]); setYtIn(''); } };
+  const toggleCam = () => {
+    if (!user.isPro && !isAdmin) return onOpenPro();
+    if (cam) { sRef.current?.getTracks().forEach((tr) => tr.stop()); sRef.current = null; setCam(false); }
+    else startCamera(facing);
+  };
+
+  const flipCam = () => startCamera(facing === 'environment' ? 'user' : 'environment');
+  const toggleSound = () => {
+    if (soundOn) {
+      audioCtxRef.current?.close();
+      audioCtxRef.current = null;
+      setSoundOn(false);
+    } else {
+      try {
+        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const ctx = new AudioCtx();
+        const bufferSize = 2 * ctx.sampleRate;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + 0.02 * white) / 1.02;
+          lastOut = data[i];
+          data[i] *= 0.18;
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+        noise.connect(ctx.destination);
+        noise.start();
+        audioCtxRef.current = ctx;
+        setSoundOn(true);
+      } catch {
+        setSoundOn(true);
+      }
+    }
+  };
+
+  const leave = () => {
+    sRef.current?.getTracks().forEach((tr) => tr.stop());
+    audioCtxRef.current?.close();
+    onExit(Math.max(1, Math.round(doneSecs / 60)), subj);
+  };
+
+  const setAdminYt = () => {
+    const m = ytIn.match(/(?:youtu\.be\/|v=|embed\/)([a-zA-Z0-9_-]{11})/);
+    if (m) { setGYt(m[1]); setYtIn(''); }
+  };
+
+  const shareWhatsApp = async () => {
+    const text = `Join my VeloStudy room "${room.title}"${room.pin ? ` (PIN: ${room.pin})` : ''} & study together! 📚✨\nhttps://workers.dev`;
+    if (navigator.share) {
+      try { await navigator.share({ title: room.title, text }); return; } catch {}
+    }
+    window.open(`https://whatsapp.com{encodeURIComponent(text)}`, '_blank');
+  };
+
   const ytId = aMode === 'group' ? gYt : pYt;
+
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-[#060914] calm-stars text-slate-100">
-      {!mute && <iframe className="hidden" src={`https://youtube.com{ytId}?autoplay=1&loop=1&playlist=${ytId}&controls=0`} allow="autoplay" title="Audio" />}
       <div className="flex items-center justify-between border-b border-white/5 bg-[#080D1C] px-4 py-3">
         <button onClick={leave} className="flex items-center gap-1 rounded-full bg-white/5 px-3 py-1.5 text-xs font-semibold"><ArrowLeft className="h-4 w-4" /> Leave</button>
         <div className="text-center">
@@ -85,11 +148,9 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
           <button onClick={() => setView(view === 'bubbles' ? 'grid' : 'bubbles')} className="flex items-center gap-1 rounded-full bg-indigo-500/20 px-3 py-1.5 text-xs font-semibold text-indigo-300">
             {view === 'bubbles' ? <><LayoutGrid className="h-3.5 w-3.5" /> Grid</> : <><Users className="h-3.5 w-3.5" /> Bubbles</>}
           </button>
-                    <button onClick={() => window.open('https://wa.me', '_blank')} className="rounded-full bg-emerald-500/20 p-2 text-emerald-400"><Share2 className="h-4 w-4" /></button>
-
+          <button onClick={shareWhatsApp} className="rounded-full bg-emerald-500/20 p-2 text-emerald-400" title="Share Room Link"><Share2 className="h-4 w-4" /></button>
         </div>
       </div>
-
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         <div className="mx-auto max-w-md rounded-3xl border border-white/10 bg-[#0C1224] p-5 text-center">
           <div className="mb-2 flex justify-center gap-2">
@@ -102,12 +163,13 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
             <button onClick={() => { setSecs(preset * 60); setRun(false); }} className="rounded-full bg-white/5 p-2 text-slate-400"><RotateCcw className="h-4 w-4" /></button>
           </div>
         </div>
+
         {view === 'bubbles' ? (
           <div className="mx-auto grid max-w-md grid-cols-3 gap-4">
             <div className="flex flex-col items-center">
               <div className={`relative h-24 w-24 rounded-full border-2 ${user.isPro || isAdmin ? 'border-amber-400' : 'border-indigo-500'} bg-[#10162B] p-1`}>
                 {(user.isPro || isAdmin) && <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-amber-400 px-1.5 text-[9px] font-black text-slate-950">👑 PRO</span>}
-                {cam ? <video ref={vRef} autoPlay playsInline muted className="h-full w-full rounded-full object-cover" /> : <div className="flex h-full items-center justify-center rounded-full bg-indigo-950/60 text-3xl">{user.avatar}</div>}
+                {cam ? <video ref={vRef} autoPlay playsInline muted className={`h-full w-full rounded-full object-cover ${facing === 'user' ? 'scale-x-[-1]' : ''}`} /> : <div className="flex h-full items-center justify-center rounded-full bg-indigo-950/60 text-3xl">{user.avatar}</div>}
               </div>
               <span className="mt-1 text-xs font-semibold">{user.name}</span>
               <span className="text-[10px] text-emerald-400">{Math.floor(doneSecs / 60)}m • 🔥{user.streak}</span>
@@ -127,7 +189,7 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
         ) : (
           <div className="mx-auto grid max-w-md grid-cols-2 gap-3">
             <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-indigo-500/40 bg-[#0E152B]">
-              {cam ? <video ref={vRef} autoPlay playsInline muted className="h-full w-full object-cover" /> : <div className="flex h-full flex-col items-center justify-center text-3xl">{user.avatar}<span className="mt-1 text-[10px] text-slate-400">Desk Cam Off</span></div>}
+              {cam ? <video ref={vRef} autoPlay playsInline muted className={`h-full w-full object-cover ${facing === 'user' ? 'scale-x-[-1]' : ''}`} /> : <div className="flex h-full flex-col items-center justify-center text-3xl">{user.avatar}<span className="mt-1 text-[10px] text-slate-400">Desk Cam Off</span></div>}
               <div className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[10px]">📌 {user.streak}d</div>
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 p-2 text-[11px] font-bold">{user.name} • ⏱ {Math.floor(doneSecs / 60)}m</div>
             </div>
@@ -145,22 +207,30 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
             {(['sound', 'tasks', 'chat'] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={`rounded-lg px-3 py-1 font-semibold capitalize ${tab === t ? 'bg-indigo-500/20 text-indigo-300' : 'text-slate-400'}`}>{t}</button>)}
           </div>
           {tab === 'sound' && (
-            <div className="space-y-2 text-xs">
-              <div className="flex justify-between">
+            <div className="space-y-2.5 text-xs">
+              <div className="flex items-center justify-between">
                 <div className="flex gap-1.5">
                   <button onClick={() => setAMode('group')} className={`rounded-full px-3 py-1 ${aMode === 'group' ? 'bg-indigo-500 text-white' : 'bg-white/5 text-slate-400'}`}>Group</button>
                   <button onClick={() => setAMode('personal')} className={`rounded-full px-3 py-1 ${aMode === 'personal' ? 'bg-indigo-500 text-white' : 'bg-white/5 text-slate-400'}`}>Personal</button>
                 </div>
-                <button onClick={() => setMute(!mute)} className="rounded-full bg-white/10 px-3 py-1">{mute ? '🔇 Muted' : '🔊 Live'}</button>
+                <button onClick={toggleSound} className={`rounded-full px-3.5 py-1 font-bold ${soundOn ? 'bg-emerald-500 text-slate-950' : 'bg-white/10 text-slate-200'}`}>
+                  {soundOn ? '🔊 Rain Ambient ON' : '▶️ Tap for Calm Rain'}
+                </button>
               </div>
-              {aMode === 'group' ? (
-                <div className="rounded-xl bg-white/5 p-2.5">
-                  <p className="text-[11px] text-slate-300">{isAdmin ? '👑 Super Admin YouTube Link:' : '🎧 Curated calm ambient stream by VeloStudy Admin'}</p>
-                  {isAdmin && <div className="mt-1.5 flex gap-1.5"><input value={ytIn} onChange={(e) => setYtIn(e.target.value)} placeholder="YouTube URL..." className="flex-1 rounded-lg bg-[#070B16] px-2 py-1 text-xs" /><button onClick={setAdminYt} className="rounded-lg bg-indigo-500 px-3 py-1 font-bold">Set</button></div>}
+              {aMode === 'group' && isAdmin && (
+                <div className="flex gap-1.5 rounded-xl bg-white/5 p-2">
+                  <input value={ytIn} onChange={(e) => setYtIn(e.target.value)} placeholder="Admin YouTube URL..." className="flex-1 rounded-lg bg-[#070B16] px-2 py-1 text-xs" />
+                  <button onClick={setAdminYt} className="rounded-lg bg-indigo-500 px-3 py-1 font-bold">Set</button>
                 </div>
-              ) : (
+              )}
+              {aMode === 'personal' && (
                 <div className="grid grid-cols-3 gap-2">
-                  {[{ l: '🌧️ Rain', id: 'mPZkdNFkNps' }, { l: '🎹 Lofi', id: 'jfKfPfyJRdk' }, { l: '🔥 Fire', id: 'L_LUpnjgPso' }].map((x) => <button key={x.id} onClick={() => { setPYt(x.id); setMute(false); }} className={`rounded-xl border p-2 ${pYt === x.id ? 'border-indigo-500 bg-indigo-500/20' : 'border-white/10'}`}>{x.l}</button>)}
+                  {[{ l: '🌧️ Rain', id: 'mPZkdNFkNps' }, { l: '🎹 Lofi', id: 'jfKfPfyJRdk' }, { l: '🔥 Fire', id: 'L_LUpnjgPso' }].map((x) => <button key={x.id} onClick={() => { setPYt(x.id); if (!soundOn) toggleSound(); }} className={`rounded-xl border p-2 ${pYt === x.id ? 'border-indigo-500 bg-indigo-500/20' : 'border-white/10'}`}>{x.l}</button>)}
+                </div>
+              )}
+              {soundOn && (
+                <div className="overflow-hidden rounded-xl border border-white/10">
+                  <iframe className="h-24 w-full" src={`https://youtube.com{ytId}?autoplay=1&playsinline=1`} allow="autoplay; encrypted-media" title="Calm Study Stream" />
                 </div>
               )}
             </div>
@@ -180,13 +250,20 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
         </div>
       </div>
 
-      <div className="flex items-center justify-center gap-3 border-t border-white/5 bg-[#080D1C] px-4 py-3">
+      <div className="flex items-center justify-center gap-2.5 border-t border-white/5 bg-[#080D1C] px-4 py-3">
         <button onClick={toggleCam} className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold ${cam ? 'bg-emerald-500 text-slate-950' : 'bg-white/10 text-white'}`}>
           {cam ? <><VideoOff className="h-4 w-4" /> Cam ON</> : <><Video className="h-4 w-4" /> Desk Cam</>}
           {!user.isPro && !isAdmin && <Lock className="h-3 w-3 text-amber-400" />}
         </button>
-        <button onClick={() => setMute(!mute)} className="rounded-full bg-white/10 p-2.5">{mute ? <VolumeX className="h-4 w-4 text-rose-400" /> : <Volume2 className="h-4 w-4 text-emerald-400" />}</button>
-        {!user.isPro && <button onClick={onOpenPro} className="rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2 text-xs font-black text-slate-950">👑 Go Pro</button>}
+        {cam && (
+          <button onClick={flipCam} className="flex items-center gap-1 rounded-full bg-indigo-500/20 px-3 py-2 text-xs font-bold text-indigo-300">
+            <RefreshCw className="h-3.5 w-3.5" /> {facing === 'environment' ? 'Front' : 'Back'}
+          </button>
+        )}
+        <button onClick={toggleSound} className={`rounded-full p-2.5 ${soundOn ? 'bg-emerald-500/20 text-emerald-400' : 'bg-white/10 text-slate-300'}`}>
+          {soundOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+        </button>
+        {!user.isPro && <button onClick={onOpenPro} className="rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-3.5 py-2 text-xs font-black text-slate-950">👑 Pro</button>}
       </div>
     </div>
   );
