@@ -43,8 +43,9 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
   const [subj, setSubj] = useState('Accounting / General');
   const [aMode, setAMode] = useState<'group' | 'personal'>('group');
   const [soundOn, setSoundOn] = useState(false);
-  const [gYt, setGYt] = useState(room.youtubeId || 'jfKfPfyJRdk');
-  const [pYt, setPYt] = useState('jfKfPfyJRdk');
+    const [gYt, setGYt] = useState('lTRiuFIWV54');
+  const [pYt, setPYt] = useState('lTRiuFIWV54');
+
   const [ytIn, setYtIn] = useState('');
   const [tasks, setTasks] = useState([{ id: '1', text: 'Past Paper MCQ 1-25', done: false }]);
   const [tIn, setTIn] = useState('');
