@@ -144,116 +144,119 @@ export default function App() {
 
 
 
-    if (!sessionUser) {
+      if (!sessionUser) {
     return (
-      <div className="calm-stars min-h-screen px-4 py-6 text-slate-100">
-        <div className="mx-auto max-w-xl space-y-7">
-          <header className="glass-card flex items-center justify-between rounded-2xl px-4 py-3">
+      <div className="calm-stars min-h-screen px-4 py-6 text-slate-100 md:px-10 md:py-8">
+        <div className="mx-auto max-w-6xl space-y-8">
+          <header className="glass-card flex items-center justify-between rounded-2xl px-5 py-3.5">
             <div className="flex items-center gap-2.5">
               <div className="neon-btn flex h-9 w-9 items-center justify-center rounded-xl font-black text-white">V</div>
               <div>
                 <span className="text-base font-extrabold tracking-tight text-white">VeloStudy</span>
-                <span className="ml-2 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">● 248 Live</span>
+                <span className="ml-2 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">● 248 Live</span>
               </div>
             </div>
             <div className="flex gap-1 rounded-full bg-white/5 p-1 text-[11px] font-bold">
               {(['en', 'si', 'ta'] as Lang[]).map((l) => (
-                <button key={l} onClick={() => setLang(l)} className={`rounded-full px-2.5 py-1 transition ${lang === l ? 'bg-indigo-500 text-white shadow' : 'text-slate-400 hover:text-white'}`}>
+                <button key={l} onClick={() => setLang(l)} className={`rounded-full px-3 py-1 transition ${lang === l ? 'bg-indigo-500 text-white shadow' : 'text-slate-400 hover:text-white'}`}>
                   {l === 'en' ? 'EN' : l === 'si' ? 'සිංහල' : 'தமிழ்'}
                 </button>
               ))}
             </div>
           </header>
 
-          <section className="space-y-4 pt-1 text-center">
-            <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3.5 py-1.5 text-xs font-semibold text-indigo-200">
-              <span>🇱🇰 Sri Lanka & 🌍 Global Study Sanctuary</span>
-            </div>
-            <h1 className="font-serif-display text-5xl leading-[1.08] tracking-tight text-white sm:text-6xl">
-              Study alone,{' '}
-              <span className="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text italic text-transparent">
-                together.
-              </span>
-            </h1>
-            <p className="mx-auto max-w-md text-xs leading-relaxed text-slate-300 sm:text-sm">
-              A midnight study sanctuary for Sri Lankan A/L, O/L, Campus & Global students. Live desk cams, non-stop ambient focus audio, and verified PNG study reports.
-            </p>
-          </section>
-
-          <form onSubmit={handleAuth} className="glass-card space-y-3.5 rounded-3xl p-5 sm:p-6">
-            <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[#050814]/80 p-1.5 text-xs font-bold">
-              <button type="button" onClick={() => setAuthMode('signup')} className={`rounded-xl py-2.5 transition ${authMode === 'signup' ? 'bg-indigo-500 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}>
-                Create Free Account
-              </button>
-              <button type="button" onClick={() => setAuthMode('login')} className={`rounded-xl py-2.5 transition ${authMode === 'login' ? 'bg-indigo-500 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}>
-                Sign In
-              </button>
-            </div>
-
-            {authMode === 'signup' && (
-              <input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Your Name / Study Nickname" className="w-full rounded-xl border border-white/10 bg-[#050814]/80 px-4 py-3 text-xs text-white placeholder-slate-500 focus:border-indigo-400 focus:outline-none" required />
-            )}
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" className="w-full rounded-xl border border-white/10 bg-[#050814]/80 px-4 py-3 text-xs text-white placeholder-slate-500 focus:border-indigo-400 focus:outline-none" required />
-            <div className="relative">
-              <input type={showPass ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (min 6 chars)" className="w-full rounded-xl border border-white/10 bg-[#050814]/80 px-4 py-3 pr-11 text-xs text-white placeholder-slate-500 focus:border-indigo-400 focus:outline-none" required />
-              <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3.5 top-3 text-slate-400 hover:text-white">
-                {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-            {authMsg && <p className="rounded-xl bg-amber-500/10 px-3 py-2 text-center text-xs font-medium text-amber-300">{authMsg}</p>}
-            <button type="submit" className="neon-btn w-full rounded-2xl py-3.5 text-sm font-extrabold text-white transition hover:opacity-95">
-              Enter Study Sanctuary →
-            </button>
-          </form>
-
-          <section className="glass-card rounded-3xl p-5">
-            <div className="mb-3 flex items-center justify-between text-xs">
-              <span className="font-bold text-slate-300">Live Sanctuary Preview</span>
-              <span className="font-semibold text-emerald-400">● 248 Studying Now</span>
-            </div>
-            <div className="mb-4 rounded-2xl border border-indigo-500/20 bg-[#050814]/80 py-4 text-center">
-              <p className="font-mono text-4xl font-extrabold tracking-wider text-white">50:00</p>
-              <p className="mt-1 text-[11px] text-indigo-300">Deep Focus Session • Lofi Rain Ambient</p>
-            </div>
-            <div className="grid grid-cols-3 gap-2.5 text-center text-[11px]">
-              <div className="rounded-2xl border border-amber-400/25 bg-[#050814]/70 p-3">
-                <p className="text-lg">👨🏽‍💻</p>
-                <p className="mt-1 font-bold text-white">Kavindu 👑</p>
-                <p className="text-[10px] text-slate-400">A/L Accounting</p>
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+            <div className="space-y-6 text-center lg:col-span-7 lg:text-left">
+              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3.5 py-1.5 text-xs font-semibold text-indigo-200">
+                <span>🇱🇰 Sri Lanka & 🌍 Global Study Sanctuary</span>
               </div>
-              <div className="rounded-2xl border border-amber-400/25 bg-[#050814]/70 p-3">
-                <p className="text-lg">👩🏽‍🔬</p>
-                <p className="mt-1 font-bold text-white">Nethmi 👑</p>
-                <p className="text-[10px] text-slate-400">A/L Biology</p>
+              <h1 className="font-serif-display text-5xl leading-[1.06] tracking-tight text-white sm:text-6xl lg:text-7xl">
+                Study alone,{' '}
+                <span className="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text italic text-transparent">
+                  together.
+                </span>
+              </h1>
+              <p className="mx-auto max-w-xl text-xs leading-relaxed text-slate-300 sm:text-sm lg:mx-0">
+                A midnight study sanctuary for Sri Lankan A/L, O/L, Campus & Global students. Live desk cams, non-stop ambient focus audio, and verified PNG study reports.
+              </p>
+
+              <div className="glass-card rounded-3xl p-5 text-left">
+                <div className="mb-3 flex items-center justify-between text-xs">
+                  <span className="font-bold text-slate-300">Live Sanctuary Preview</span>
+                  <span className="font-semibold text-emerald-400">● 248 Studying Now</span>
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+                  <div className="rounded-2xl border border-indigo-500/20 bg-[#050814]/80 p-3 text-center sm:col-span-1">
+                    <p className="font-mono text-2xl font-extrabold text-white">50:00</p>
+                    <p className="mt-1 text-[10px] text-indigo-300">Deep Focus</p>
+                  </div>
+                  <div className="rounded-2xl border border-amber-400/25 bg-[#050814]/70 p-3 text-center">
+                    <p className="text-base">👨🏽‍💻 <span className="text-xs font-bold text-white">Kavindu 👑</span></p>
+                    <p className="mt-1 text-[10px] text-slate-400">A/L Accounting</p>
+                  </div>
+                  <div className="rounded-2xl border border-amber-400/25 bg-[#050814]/70 p-3 text-center">
+                    <p className="text-base">👩🏽‍🔬 <span className="text-xs font-bold text-white">Nethmi 👑</span></p>
+                    <p className="mt-1 text-[10px] text-slate-400">A/L Biology</p>
+                  </div>
+                  <div className="rounded-2xl border border-white/10 bg-[#050814]/70 p-3 text-center">
+                    <p className="text-base">🎓 <span className="text-xs font-bold text-white">Sahan</span></p>
+                    <p className="mt-1 text-[10px] text-slate-400">SLIIT Coding</p>
+                  </div>
+                </div>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-[#050814]/70 p-3">
-                <p className="text-lg">🎓</p>
-                <p className="mt-1 font-bold text-white">Sahan</p>
-                <p className="text-[10px] text-slate-400">SLIIT Coding</p>
+
+              <div className="grid grid-cols-3 gap-3 text-center">
+                <div className="glass-card rounded-2xl p-3.5">
+                  <p className="text-xl">🎥</p>
+                  <p className="mt-1 text-xs font-bold text-white">Desk Cams</p>
+                  <p className="mt-0.5 text-[10px] text-slate-400">Front & Back Flip</p>
+                </div>
+                <div className="glass-card rounded-2xl p-3.5">
+                  <p className="text-xl">📊</p>
+                  <p className="mt-1 text-xs font-bold text-white">PNG Reports</p>
+                  <p className="mt-0.5 text-[10px] text-slate-400">Verified Hours</p>
+                </div>
+                <div className="glass-card rounded-2xl p-3.5">
+                  <p className="text-xl">🎓</p>
+                  <p className="mt-1 text-xs font-bold text-white">Batch Hub</p>
+                  <p className="mt-0.5 text-[10px] text-slate-400">Top 30 Ranking</p>
+                </div>
               </div>
             </div>
-          </section>
 
-          <section className="grid grid-cols-3 gap-2.5 text-center">
-            <div className="glass-card rounded-2xl p-3.5">
-              <p className="text-xl">🎥</p>
-              <p className="mt-1 text-xs font-bold text-white">Desk Cams</p>
-              <p className="mt-0.5 text-[10px] text-slate-400">Front & Back Flip</p>
+            <div className="lg:col-span-5">
+              <form onSubmit={handleAuth} className="glass-card space-y-4 rounded-3xl p-6 sm:p-7">
+                <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[#050814]/80 p-1.5 text-xs font-bold">
+                  <button type="button" onClick={() => setAuthMode('signup')} className={`rounded-xl py-2.5 transition ${authMode === 'signup' ? 'bg-indigo-500 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}>
+                    Create Free Account
+                  </button>
+                  <button type="button" onClick={() => setAuthMode('login')} className={`rounded-xl py-2.5 transition ${authMode === 'login' ? 'bg-indigo-500 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}>
+                    Sign In
+                  </button>
+                </div>
+
+                {authMode === 'signup' && (
+                  <input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Your Name / Study Nickname" className="w-full rounded-xl border border-white/10 bg-[#050814]/80 px-4 py-3.5 text-xs text-white placeholder-slate-500 focus:border-indigo-400 focus:outline-none" required />
+                )}
+                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" className="w-full rounded-xl border border-white/10 bg-[#050814]/80 px-4 py-3.5 text-xs text-white placeholder-slate-500 focus:border-indigo-400 focus:outline-none" required />
+                <div className="relative">
+                  <input type={showPass ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (min 6 chars)" className="w-full rounded-xl border border-white/10 bg-[#050814]/80 px-4 py-3.5 pr-11 text-xs text-white placeholder-slate-500 focus:border-indigo-400 focus:outline-none" required />
+                  <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3.5 top-3.5 text-slate-400 hover:text-white">
+                    {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+                {authMsg && <p className="rounded-xl bg-amber-500/10 px-3 py-2 text-center text-xs font-medium text-amber-300">{authMsg}</p>}
+                <button type="submit" className="neon-btn w-full rounded-2xl py-3.5 text-sm font-extrabold text-white transition hover:opacity-95">
+                  Enter Study Sanctuary →
+                </button>
+              </form>
             </div>
-            <div className="glass-card rounded-2xl p-3.5">
-              <p className="text-xl">📊</p>
-              <p className="mt-1 text-xs font-bold text-white">PNG Reports</p>
-              <p className="mt-0.5 text-[10px] text-slate-400">Verified Hours</p>
-            </div>
-            <div className="glass-card rounded-2xl p-3.5">
-              <p className="text-xl">🎓</p>
-              <p className="mt-1 text-xs font-bold text-white">Batch Hub</p>
-              <p className="mt-0.5 text-[10px] text-slate-400">Top 30 Ranking</p>
-            </div>
-          </section>
+          </div>
         </div>
       </div>
     );
+  }
+
   
 
   }
