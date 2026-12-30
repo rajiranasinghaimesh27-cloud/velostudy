@@ -291,7 +291,7 @@ export default function App() {
 
       {/* Top Buggyverse-Style Header */}
       <header className="sticky top-0 z-30 border-b border-white/5 bg-[#080D1C]/90 px-4 py-3 backdrop-blur-md">
-        <div className="mx-auto flex max-w-2xl items-center justify-between">
+        <div className="mx-auto flex max-w-7xl items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500 text-xs font-black">V</span>
             <span className="text-sm font-extrabold">VeloStudy</span>
@@ -308,14 +308,14 @@ export default function App() {
           </div>
         </div>
         {showNotifs && (
-          <div className="mx-auto mt-2 max-w-2xl rounded-2xl border border-indigo-500/30 bg-[#0D1429] p-3 text-xs">
+          <div className="mx-auto mt-2 max-w-7xl rounded-2xl border border-indigo-500/30 bg-[#0D1429] p-3 text-xs">
             <p className="font-bold text-indigo-300">🔔 Strict Study Guardian ({lang.toUpperCase()})</p>
             <p className="mt-1 text-slate-200">{t.alarm5Min}</p>
           </div>
         )}
       </header>
 
-            <main className="mx-auto max-w-2xl px-4 pt-6 space-y-5">
+            <main className="mx-auto max-w-7xl px-4 pt-6 space-y-5">
         {showStreakModal && (
           <div className="rounded-3xl border border-orange-500/30 bg-[#0D1429] p-4 text-xs shadow-xl">
             <div className="flex items-center justify-between">
@@ -790,7 +790,7 @@ export default function App() {
       )}
 
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#080D1C]/95 px-2 py-2 backdrop-blur-md">
-        <div className="mx-auto flex max-w-md justify-around text-[10px] font-semibold">
+        <div className="mx-auto flex max-w-7xl justify-around text-[10px] font-semibold">
           {[
             { id: 'home', icon: Home, label: t.home },
             { id: 'rooms', icon: Compass, label: t.rooms },
