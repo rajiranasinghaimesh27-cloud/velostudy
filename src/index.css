@@ -1,33 +1,35 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
 @layer base {
   body {
-    background-color: #070B16;
-    color: #F1F5F9;
-    font-family: 'Plus Jakarta Sans', 'Noto Sans Sinhala', 'Noto Sans Tamil', sans-serif;
-    overflow-x: hidden;
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Sinhala', sans-serif;
+    background-color: #050814;
+    color: #f1f5f9;
+  }
+
+  .font-mono {
+    font-family: 'JetBrains Mono', monospace;
   }
 }
 
 .calm-stars {
-  background-image: 
-    radial-gradient(1px 1px at 20px 30px, rgba(255, 255, 255, 0.28), rgba(0,0,0,0)),
-    radial-gradient(1.5px 1.5px at 90px 140px, rgba(165, 180, 252, 0.25), rgba(0,0,0,0)),
-    radial-gradient(1px 1px at 210px 80px, rgba(255, 255, 255, 0.22), rgba(0,0,0,0)),
-    radial-gradient(1.5px 1.5px at 310px 210px, rgba(196, 181, 253, 0.2), rgba(0,0,0,0));
-  background-size: 360px 280px;
+  background-color: #050814;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(99, 102, 241, 0.22) 0%, transparent 42%),
+    radial-gradient(circle at 84% 24%, rgba(192, 132, 252, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 50% 88%, rgba(56, 189, 248, 0.12) 0%, transparent 50%),
+    radial-gradient(1.5px 1.5px at 25px 35px, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1px 1px at 90px 140px, rgba(199, 210, 254, 0.35), transparent),
+    radial-gradient(1.5px 1.5px at 170px 75px, rgba(244, 114, 182, 0.35), transparent),
+    radial-gradient(1px 1px at 240px 190px, rgba(255, 255, 255, 0.3), transparent);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 280px 280px, 280px 280px, 280px 280px, 280px 280px;
 }
 
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
+  width: 4px;
+  height: 4px;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.2);
+  background: rgba(129, 140, 248, 0.3);
   border-radius: 9999px;
 }
