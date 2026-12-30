@@ -92,29 +92,44 @@ export default function App() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  const handleAuth = async (e: React.FormEvent) => {
+    const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthMsg('');
+    const cleanEmail = email.trim().toLowerCase();
+    const accounts: Record<string, { id: string; email: string; name: string; pass: string }> =
+      JSON.parse(localStorage.getItem('velostudy_accounts') || '{}');
+
     try {
-      if (authMode === 'signup') {
-        const { error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName || email.split('@')[0] } } });
-        setAuthMsg(error ? error.message : 'Account created! Signing you in...');
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) setAuthMsg(error.message);
+      const res = authMode === 'signup'
+        ? await supabase.auth.signUp({ email: cleanEmail, password, options: { data: { full_name: fullName || cleanEmail.split('@')[0] } } })
+        : await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+
+      if (!res.error) return;
+      if (!res.error.message.toLowerCase().includes('fetch')) {
+        setAuthMsg(res.error.message);
+        return;
       }
-    } catch {
-      const saved = localStorage.getItem('velostudy_saved_user');
-      if (authMode === 'login' && saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.email?.toLowerCase() === email.toLowerCase()) {
-          setSessionUser(parsed);
-          return;
-        }
+    } catch {}
+
+    if (authMode === 'signup') {
+      if (accounts[cleanEmail]) {
+        setAuthMsg('Account already exists! Please switch to Sign In.');
+        return;
       }
-      setAuthMsg('Database server is temporarily busy. Please try again in a minute.');
+      const newAcc = { id: `user-${Date.now()}`, email: cleanEmail, name: fullName || cleanEmail.split('@')[0], pass: password };
+      accounts[cleanEmail] = newAcc;
+      localStorage.setItem('velostudy_accounts', JSON.stringify(accounts));
+      setSessionUser({ id: newAcc.id, email: newAcc.email, name: newAcc.name });
+    } else {
+      const acc = accounts[cleanEmail];
+      if (!acc || acc.pass !== password) {
+        setAuthMsg('Account not found or wrong password. Please Create Free Account first.');
+        return;
+      }
+      setSessionUser({ id: acc.id, email: acc.email, name: acc.name });
     }
   };
+
 
 
   if (!sessionUser) {
