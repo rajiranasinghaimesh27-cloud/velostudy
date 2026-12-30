@@ -73,7 +73,11 @@ export default function App() {
     { id: 'l2', subject: 'Economics', minutes: 65, timeRange: '08:00 PM - 09:05 PM', period: 'day' },
     { id: 'l3', subject: 'ICT & Python', minutes: 140, timeRange: 'Weekly Total', period: 'week' },
   ]);
-    useEffect(() => {
+      useEffect(() => {
+    const saved = localStorage.getItem('velostudy_saved_user');
+    if (saved) {
+      try { setSessionUser(JSON.parse(saved)); } catch {}
+    }
     supabase.auth.getSession().then(({ data }) => {
       if (data.session?.user) {
         const u = data.session.user;
@@ -82,17 +86,19 @@ export default function App() {
         setSessionUser(prof);
       }
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       if (s?.user) {
         const prof = { id: s.user.id, email: s.user.email || '', name: s.user.user_metadata?.full_name || s.user.email?.split('@')[0] || 'Student' };
         localStorage.setItem('velostudy_saved_user', JSON.stringify(prof));
         setSessionUser(prof);
-      } else {
+      } else if (event === 'SIGNED_OUT') {
+        localStorage.removeItem('velostudy_saved_user');
         setSessionUser(null);
       }
     });
     return () => sub.subscription.unsubscribe();
   }, []);
+
 
     const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -121,6 +127,8 @@ export default function App() {
       const newAcc = { id: `user-${Date.now()}`, email: cleanEmail, name: fullName || cleanEmail.split('@')[0], pass: password };
       accounts[cleanEmail] = newAcc;
       localStorage.setItem('velostudy_accounts', JSON.stringify(accounts));
+          localStorage.setItem('velostudy_saved_user', JSON.stringify({ id: newAcc.id, email: newAcc.email, name: newAcc.name }));
+
       setSessionUser({ id: newAcc.id, email: newAcc.email, name: newAcc.name });
     } else {
       const acc = accounts[cleanEmail];
@@ -128,6 +136,8 @@ export default function App() {
         setAuthMsg('Account not found or wrong password. Please Create Free Account first.');
         return;
       }
+          localStorage.setItem('velostudy_saved_user', JSON.stringify({ id: acc.id, email: acc.email, name: acc.name }));
+
       setSessionUser({ id: acc.id, email: acc.email, name: acc.name });
     }
   };
