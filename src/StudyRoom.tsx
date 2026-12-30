@@ -85,7 +85,8 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
           <button onClick={() => setView(view === 'bubbles' ? 'grid' : 'bubbles')} className="flex items-center gap-1 rounded-full bg-indigo-500/20 px-3 py-1.5 text-xs font-semibold text-indigo-300">
             {view === 'bubbles' ? <><LayoutGrid className="h-3.5 w-3.5" /> Grid</> : <><Users className="h-3.5 w-3.5" /> Bubbles</>}
           </button>
-          <button onClick={() => window.open(`https://wa.me{encodeURIComponent(`Join ${room.title} on VeloStudy: ${window.location.origin}`)}`, '_blank')} className="rounded-full bg-emerald-500/20 p-2 text-emerald-400"><Share2 className="h-4 w-4" /></button>
+                    <button onClick={() => window.open('https://wa.me', '_blank')} className="rounded-full bg-emerald-500/20 p-2 text-emerald-400"><Share2 className="h-4 w-4" /></button>
+
         </div>
       </div>
 
