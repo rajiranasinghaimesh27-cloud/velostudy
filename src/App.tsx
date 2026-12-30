@@ -254,7 +254,7 @@ export default function App() {
         </div>
       </div>
     );
-  }
+  
 
   }
   const isAdmin = sessionUser.email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
