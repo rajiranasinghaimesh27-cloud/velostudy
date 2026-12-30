@@ -144,96 +144,118 @@ export default function App() {
 
 
 
-  if (!sessionUser) {
+    if (!sessionUser) {
     return (
-      <div className="min-h-screen bg-[#070B16] calm-stars text-slate-100">
-        <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500 font-black text-white">V</span>
-            <span className="text-lg font-extrabold tracking-tight">VeloStudy</span>
-          </div>
-          <div className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 p-1 text-xs">
-                        {(['en', 'si', 'ta'] as Lang[]).map((l) => (
-              <button key={l} onClick={() => setLang(l)} className={`rounded-full px-2.5 py-1 font-semibold ${lang === l ? 'bg-indigo-500 text-white' : 'text-slate-400'}`}>
-                {l === 'si' ? 'සිංහල' : l === 'ta' ? 'தமிழ்' : 'EN'}
-              </button>
-            ))}
-          </div>
-        </header>
-
-        <main className="mx-auto max-w-5xl px-4 py-8">
-          <div className="grid gap-8 md:grid-cols-2 md:items-center">
-            <div>
-              <span className="inline-block rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-300">
-                🇱🇰 Sri Lanka & 🌍 Global Study Sanctuary
-              </span>
-              <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-white md:text-5xl">{t.tagline}</h1>
-              <p className="mt-3 text-sm leading-relaxed text-slate-300">{t.subTagline}</p>
-
-              <form onSubmit={handleAuth} className="mt-6 space-y-3 rounded-3xl border border-white/10 bg-[#0C1224] p-5 shadow-2xl">
-                <div className="flex gap-2 text-xs">
-                  <button type="button" onClick={() => setAuthMode('signup')} className={`flex-1 rounded-xl py-2 font-bold ${authMode === 'signup' ? 'bg-indigo-500 text-white' : 'bg-white/5 text-slate-400'}`}>Create Free Account</button>
-                  <button type="button" onClick={() => setAuthMode('login')} className={`flex-1 rounded-xl py-2 font-bold ${authMode === 'login' ? 'bg-indigo-500 text-white' : 'bg-white/5 text-slate-400'}`}>Sign In</button>
-                </div>
-                {authMode === 'signup' && (
-                  <input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Your Name (e.g. Kavindu)" className="w-full rounded-xl border border-white/10 bg-[#070B16] px-3.5 py-2.5 text-xs text-white" required />
-                )}
-                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" className="w-full rounded-xl border border-white/10 bg-[#070B16] px-3.5 py-2.5 text-xs text-white" required />
-                               <div className="relative">
-                  <input type={showPass ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (min 6 chars)" className="w-full rounded-xl border border-white/10 bg-[#070B16] px-3.5 py-2.5 pr-10 text-xs text-white" required />
-                  <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-2.5 text-slate-400 hover:text-white">
-                    {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-
-                {authMsg && <p className="text-xs text-amber-300">{authMsg}</p>}
-                <button type="submit" className="w-full rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 py-3 text-xs font-extrabold text-white shadow-lg">
-                  {t.joinFree}
-                </button>
-                                
-
-              </form>
-            </div>
-
-            <div className="space-y-4">
-              <div className="rounded-3xl border border-white/10 bg-[#0B1021] p-5">
-                <div className="flex items-center justify-between text-xs text-slate-400">
-                  <span>Live Sanctuary Preview</span>
-                  <span className="text-emerald-400">● 246 Studying Now</span>
-                </div>
-                <div className="my-4 text-center font-mono text-4xl font-bold text-white">50:00</div>
-                <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                  <div className="rounded-2xl bg-white/5 p-3"><div className="text-2xl">🧑‍💻</div><p className="mt-1 font-bold">Kavindu 👑</p><p className="text-[10px] text-slate-400">A/L Accounting</p></div>
-                  <div className="rounded-2xl bg-white/5 p-3"><div className="text-2xl">👩‍🔬</div><p className="mt-1 font-bold">Nethmi 👑</p><p className="text-[10px] text-slate-400">A/L Biology</p></div>
-                  <div className="rounded-2xl bg-white/5 p-3"><div className="text-2xl">👨‍🎓</div><p className="mt-1 font-bold">Sahan</p><p className="text-[10px] text-slate-400">SLIIT Coding</p></div>
-                </div>
+      <div className="calm-stars min-h-screen px-4 py-6 text-slate-100">
+        <div className="mx-auto max-w-xl space-y-7">
+          <header className="glass-card flex items-center justify-between rounded-2xl px-4 py-3">
+            <div className="flex items-center gap-2.5">
+              <div className="neon-btn flex h-9 w-9 items-center justify-center rounded-xl font-black text-white">V</div>
+              <div>
+                <span className="text-base font-extrabold tracking-tight text-white">VeloStudy</span>
+                <span className="ml-2 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">● 248 Live</span>
               </div>
             </div>
-          </div>
-
-          <section className="mt-12">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-extrabold text-white">👑 Verified VeloStudy Pro Member Reviews</h2>
-              <span className="text-xs text-amber-300">⭐⭐⭐⭐⭐ 4.9/5 by Sri Lankan Students</span>
-            </div>
-            <div className="grid gap-4 md:grid-cols-3">
-              {PRO_REVIEWS.map((r) => (
-                <div key={r.name} className="rounded-3xl border border-amber-500/20 bg-[#0C1224] p-4">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-500/20 text-xl">{r.avatar}</span>
-                    <div>
-                      <p className="text-xs font-bold text-white">{r.name} <span className="rounded-full bg-amber-400 px-1.5 py-0.5 text-[9px] font-black text-slate-950">👑 PRO</span></p>
-                      <p className="text-[11px] text-slate-400">{r.exam} • 🔥 {r.streak}d streak</p>
-                    </div>
-                  </div>
-                  <p className="mt-3 text-xs leading-relaxed text-slate-300">"{r.text}"</p>
-                </div>
+            <div className="flex gap-1 rounded-full bg-white/5 p-1 text-[11px] font-bold">
+              {(['en', 'si', 'ta'] as Lang[]).map((l) => (
+                <button key={l} onClick={() => setLang(l)} className={`rounded-full px-2.5 py-1 transition ${lang === l ? 'bg-indigo-500 text-white shadow' : 'text-slate-400 hover:text-white'}`}>
+                  {l === 'en' ? 'EN' : l === 'si' ? 'සිංහල' : 'தமிழ்'}
+                </button>
               ))}
             </div>
+          </header>
+
+          <section className="space-y-4 pt-1 text-center">
+            <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3.5 py-1.5 text-xs font-semibold text-indigo-200">
+              <span>🇱🇰 Sri Lanka & 🌍 Global Study Sanctuary</span>
+            </div>
+            <h1 className="font-serif-display text-5xl leading-[1.08] tracking-tight text-white sm:text-6xl">
+              Study alone,{' '}
+              <span className="bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text italic text-transparent">
+                together.
+              </span>
+            </h1>
+            <p className="mx-auto max-w-md text-xs leading-relaxed text-slate-300 sm:text-sm">
+              A midnight study sanctuary for Sri Lankan A/L, O/L, Campus & Global students. Live desk cams, non-stop ambient focus audio, and verified PNG study reports.
+            </p>
           </section>
-        </main>
+
+          <form onSubmit={handleAuth} className="glass-card space-y-3.5 rounded-3xl p-5 sm:p-6">
+            <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[#050814]/80 p-1.5 text-xs font-bold">
+              <button type="button" onClick={() => setAuthMode('signup')} className={`rounded-xl py-2.5 transition ${authMode === 'signup' ? 'bg-indigo-500 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}>
+                Create Free Account
+              </button>
+              <button type="button" onClick={() => setAuthMode('login')} className={`rounded-xl py-2.5 transition ${authMode === 'login' ? 'bg-indigo-500 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}>
+                Sign In
+              </button>
+            </div>
+
+            {authMode === 'signup' && (
+              <input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Your Name / Study Nickname" className="w-full rounded-xl border border-white/10 bg-[#050814]/80 px-4 py-3 text-xs text-white placeholder-slate-500 focus:border-indigo-400 focus:outline-none" required />
+            )}
+            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address" className="w-full rounded-xl border border-white/10 bg-[#050814]/80 px-4 py-3 text-xs text-white placeholder-slate-500 focus:border-indigo-400 focus:outline-none" required />
+            <div className="relative">
+              <input type={showPass ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (min 6 chars)" className="w-full rounded-xl border border-white/10 bg-[#050814]/80 px-4 py-3 pr-11 text-xs text-white placeholder-slate-500 focus:border-indigo-400 focus:outline-none" required />
+              <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3.5 top-3 text-slate-400 hover:text-white">
+                {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+            {authMsg && <p className="rounded-xl bg-amber-500/10 px-3 py-2 text-center text-xs font-medium text-amber-300">{authMsg}</p>}
+            <button type="submit" className="neon-btn w-full rounded-2xl py-3.5 text-sm font-extrabold text-white transition hover:opacity-95">
+              Enter Study Sanctuary →
+            </button>
+          </form>
+
+          <section className="glass-card rounded-3xl p-5">
+            <div className="mb-3 flex items-center justify-between text-xs">
+              <span className="font-bold text-slate-300">Live Sanctuary Preview</span>
+              <span className="font-semibold text-emerald-400">● 248 Studying Now</span>
+            </div>
+            <div className="mb-4 rounded-2xl border border-indigo-500/20 bg-[#050814]/80 py-4 text-center">
+              <p className="font-mono text-4xl font-extrabold tracking-wider text-white">50:00</p>
+              <p className="mt-1 text-[11px] text-indigo-300">Deep Focus Session • Lofi Rain Ambient</p>
+            </div>
+            <div className="grid grid-cols-3 gap-2.5 text-center text-[11px]">
+              <div className="rounded-2xl border border-amber-400/25 bg-[#050814]/70 p-3">
+                <p className="text-lg">👨🏽‍💻</p>
+                <p className="mt-1 font-bold text-white">Kavindu 👑</p>
+                <p className="text-[10px] text-slate-400">A/L Accounting</p>
+              </div>
+              <div className="rounded-2xl border border-amber-400/25 bg-[#050814]/70 p-3">
+                <p className="text-lg">👩🏽‍🔬</p>
+                <p className="mt-1 font-bold text-white">Nethmi 👑</p>
+                <p className="text-[10px] text-slate-400">A/L Biology</p>
+              </div>
+              <div className="rounded-2xl border border-white/10 bg-[#050814]/70 p-3">
+                <p className="text-lg">🎓</p>
+                <p className="mt-1 font-bold text-white">Sahan</p>
+                <p className="text-[10px] text-slate-400">SLIIT Coding</p>
+              </div>
+            </div>
+          </section>
+
+          <section className="grid grid-cols-3 gap-2.5 text-center">
+            <div className="glass-card rounded-2xl p-3.5">
+              <p className="text-xl">🎥</p>
+              <p className="mt-1 text-xs font-bold text-white">Desk Cams</p>
+              <p className="mt-0.5 text-[10px] text-slate-400">Front & Back Flip</p>
+            </div>
+            <div className="glass-card rounded-2xl p-3.5">
+              <p className="text-xl">📊</p>
+              <p className="mt-1 text-xs font-bold text-white">PNG Reports</p>
+              <p className="mt-0.5 text-[10px] text-slate-400">Verified Hours</p>
+            </div>
+            <div className="glass-card rounded-2xl p-3.5">
+              <p className="text-xl">🎓</p>
+              <p className="mt-1 text-xs font-bold text-white">Batch Hub</p>
+              <p className="mt-0.5 text-[10px] text-slate-400">Top 30 Ranking</p>
+            </div>
+          </section>
+        </div>
       </div>
     );
+  }
+
   }
   const isAdmin = sessionUser.email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
     const todayMins = logs.filter((l) => l.period === 'day').reduce((a, b) => a + b.minutes, 0);
