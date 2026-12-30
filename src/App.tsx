@@ -533,12 +533,15 @@ export default function App() {
         )}
 
         {tab === 'rooms' && (
-           <div className="glass-card rounded-3xl p-4">
-       <h2 className="font-serif-display text-3xl text-white">Study <span className="italic text-purple-300">Sanctuaries</span></h2>
-       <p className="text-xs text-slate-400">Join live Sri Lankan A/L, O/L & Global focus rooms.</p>
-     </div>
+           
+         <div className="space-y-4">
 
-          <div className="space-y-4">
+          
+              <div className="glass-card rounded-3xl p-4">
+                <h2 className="font-serif-display text-3xl text-white">Study <span className="italic text-purple-300">Sanctuaries</span></h2>
+                <p className="text-xs text-slate-400">Join live Sri Lankan A/L, O/L & Global focus rooms.</p>
+              </div>
+
             <div className="flex items-center justify-between">
               <div className="flex gap-1.5 rounded-full bg-white/5 p-1 text-xs">
                 <button onClick={() => setCountry('lk')} className={`rounded-full px-3.5 py-1.5 font-bold ${country === 'lk' ? 'bg-indigo-500 text-white' : 'text-slate-400'}`}>{t.sriLanka}</button>
@@ -596,12 +599,15 @@ export default function App() {
         )}
 
         {tab === 'community' && (
-                    <div className="glass-card rounded-3xl p-4">
-            <h2 className="font-serif-display text-3xl text-white">Study <span className="italic text-purple-300">Feed</span></h2>
-            <p className="text-xs text-slate-400">Share daily milestones with Sri Lankan & Global students.</p>
-          </div>
+                      <div className="space-y-3">
 
-          <div className="space-y-3">
+              <div className="glass-card rounded-3xl p-4">
+                <h2 className="font-serif-display text-3xl text-white">Study <span className="italic text-purple-300">Feed</span></h2>
+                <p className="text-xs text-slate-400">Share daily milestones with Sri Lankan & Global students.</p>
+              </div>
+
+
+          
             <div className="flex gap-2">
               <input value={postIn} onChange={(e) => setPostIn(e.target.value)} placeholder="Share your study milestone or review..." className="flex-1 rounded-2xl border border-white/10 bg-[#0C1224] px-3.5 py-2.5 text-xs text-white" />
               <button onClick={() => { if (postIn.trim()) { setPosts([{ id: String(Date.now()), author: `${sessionUser.name}${isPro ? ' 👑' : ''}`, text: postIn, likes: 1 }, ...posts]); setPostIn(''); } }} className="rounded-2xl bg-indigo-500 px-4 text-xs font-bold">Post</button>
