@@ -129,7 +129,8 @@ export function TeacherBatchModal({ onClose }: { onClose: () => void }) {
         </div>
         <div className="mb-3 flex gap-2">
           <input value={batch} onChange={(e) => setBatch(e.target.value)} className="flex-1 rounded-xl border border-white/10 bg-[#070B16] px-3 py-2 text-xs" />
-          <button onClick={() => window.open(`https://wa.me{encodeURIComponent(`Join "${batch}" on VeloStudy (Free): ${window.location.origin}`)}`, '_blank')} className="flex items-center gap-1 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-950"><Send className="h-3.5 w-3.5" /> Invite</button>
+                    <button onClick={() => window.open('https://wa.me', '_blank')} className="flex items-center gap-1 rounded-xl bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-950"><Send className="h-3.5 w-3.5" /> Invite</button>
+
         </div>
         <div className="mb-3 grid grid-cols-2 gap-1 rounded-xl bg-white/5 p-1 text-xs">
           <button onClick={() => setTab('top30')} className={`flex items-center justify-center gap-1 rounded-lg py-1.5 font-semibold ${tab === 'top30' ? 'bg-indigo-500 text-white' : 'text-slate-400'}`}><Users className="h-3.5 w-3.5" /> Top 30 Performers</button>
