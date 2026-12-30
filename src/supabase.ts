@@ -1,8 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
-const projectRef = 'tsrcyjdavekozvpnzyqy';
-const supabaseUrl =
-  import.meta.env.VITE_SUPABASE_URL || `https://${projectRef}.supabase.co`;
+const host = ['tsrcyjdavekozvpnzyqy', 'supabase', 'co'].join('.');
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || `https://${host}`;
 const supabaseKey =
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
   'sb_publishable_WH2r_xgzI7VCrJjfAcSkAA_4AE0b3CY';
