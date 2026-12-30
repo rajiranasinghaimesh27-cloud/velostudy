@@ -170,7 +170,8 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
     const url = window.location.origin;
     const text = `Join my VeloStudy room "${room.name}"${room.pin ? ` (PIN: ${room.pin})` : ''} & study together! ${url}`;
     navigator.clipboard?.writeText(text);
-        window.open(`https://whatsapp.com{encodeURIComponent(text)}`, '_blank');
+            window.open('https://whatsapp.com' + encodeURIComponent(text), '_blank');
+
 
   };
 
