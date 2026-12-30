@@ -117,7 +117,15 @@ export function ProUpgradeModal({ onClose, onActivateDemo }: { onClose: () => vo
           {payTab === 'qr' ? (
             <p className="text-[11px] text-slate-300">Scan LankaQR via Genie, FriMi, or any Sri Lankan Banking App for <span className="font-bold text-amber-300">{plan === 'monthly' ? 'Rs. 490' : 'Rs. 1,190'}</span> and enter your Ref No below.</p>
           ) : (
-            <p className="text-[11px] text-slate-300">Bank: <span className="font-bold text-white">BOC / Commercial Bank</span> • Acc: <span className="font-mono text-amber-300">8012459821</span> • Name: <span className="text-white">VeloStudy LK</span></p>
+                        <div className="space-y-1 text-[11px] text-slate-300">
+              <p>Bank: <span className="font-bold text-white">Bank of Ceylon (BOC — Medirigiriya)</span></p>
+              <p>Account Name: <span className="font-bold text-white">R A J I Ranasinghe</span></p>
+              <div className="flex items-center justify-between pt-0.5">
+                <p>Account No: <span className="font-mono text-sm font-extrabold text-amber-300">76941840</span></p>
+                <button type="button" onClick={() => navigator.clipboard?.writeText('76941840')} className="rounded-lg bg-white/10 px-2 py-0.5 text-[10px] font-bold text-white hover:bg-white/20">Copy No.</button>
+              </div>
+            </div>
+
           )}
           <div className="mt-2.5 flex gap-2">
             <input value={slipRef} onChange={(e) => setSlipRef(e.target.value)} placeholder="Enter Slip / Transaction Ref No..." className="flex-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none" />
