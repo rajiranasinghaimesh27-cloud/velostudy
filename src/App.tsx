@@ -226,6 +226,9 @@ export default function App() {
     );
   }
   const isAdmin = sessionUser.email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
+    const todayMins = logs.filter((l) => l.period === 'day').reduce((a, b) => a + b.minutes, 0);
+  const weekMins = logs.reduce((a, b) => a + b.minutes, 0) + todayMins;
+
   const filteredRooms = rooms.filter(
     (r) => (r.category === country || r.category === 'private' || r.category === 'teacher') &&
       (r.title.toLowerCase().includes(search.toLowerCase()) || r.subtitle.toLowerCase().includes(search.toLowerCase()))
