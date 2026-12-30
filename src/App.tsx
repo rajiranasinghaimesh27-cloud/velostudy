@@ -461,7 +461,7 @@ export default function App() {
               ))}
             </div>
           </div>
-          <div className="rounded-3xl border border-white/10 bg-[#0D1326] p-4">
+          <div className="rounded-3xl border border-white/10 glass-card p-4">
             <div className="mb-2.5 flex items-center justify-between">
               <h3 className="text-sm font-bold text-white">Recent Achievements</h3>
               <button onClick={() => setTab('you')} className="text-xs font-semibold text-slate-400 hover:text-white">
@@ -477,7 +477,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-white/10 bg-[#0D1326] p-4">
+          <div className="rounded-3xl border border-white/10 glass-card p-4">
             <button onClick={() => setShowTitles(!showTitles)} className="flex w-full items-center justify-between text-left">
               <div>
                 <h3 className="text-sm font-bold text-white">Progression & Titles</h3>
@@ -500,7 +500,7 @@ export default function App() {
           </div>
 
 
-            <div className="rounded-2xl border border-white/10 bg-[#0C1224] p-4">
+            <div className="rounded-2xl border border-white/10 glass-card p-4">
               <h3 className="text-xs font-bold text-slate-300">👥 Study Friends</h3>
               <div className="mt-2.5 flex gap-3 overflow-x-auto text-center text-[11px]">
                 {[{ n: 'Kavindu_AL', a: '🧑‍💻', s: 'Studying' }, { n: 'Nethmi_Bio', a: '👩‍🔬', s: '50m Timer' }, { n: 'Sahan_ICT', a: '👨‍🎓', s: 'Online' }].map((f) => (
@@ -533,6 +533,11 @@ export default function App() {
         )}
 
         {tab === 'rooms' && (
+           <div className="glass-card rounded-3xl p-4">
+       <h2 className="font-serif-display text-3xl text-white">Study <span className="italic text-purple-300">Sanctuaries</span></h2>
+       <p className="text-xs text-slate-400">Join live Sri Lankan A/L, O/L & Global focus rooms.</p>
+     </div>
+
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex gap-1.5 rounded-full bg-white/5 p-1 text-xs">
@@ -547,7 +552,7 @@ export default function App() {
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search A/L, O/L, Campus, Coding..." className="w-full rounded-2xl border border-white/10 bg-[#0C1224] py-2.5 pl-10 pr-4 text-xs text-white" />
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-[#0C1224] p-3.5 space-y-2">
+            <div className="rounded-2xl border border-white/10 glass-card p-3.5 space-y-2">
               <p className="text-xs font-bold text-amber-300">🔐 Create Private PIN Room {(isPro || isAdmin) ? '' : '(Pro 👑)'}</p>
               <div className="flex gap-2">
                 <input value={newRoomTitle} onChange={(e) => setNewRoomTitle(e.target.value)} placeholder="Room name..." className="flex-1 rounded-xl bg-[#070B16] px-3 py-2 text-xs" />
@@ -570,7 +575,7 @@ export default function App() {
 
             <div className="space-y-2.5">
               {filteredRooms.map((r) => (
-                <div key={r.id} className="flex items-center justify-between rounded-2xl border border-white/10 bg-[#0C1224] p-3.5">
+                <div key={r.id} className="flex items-center justify-between rounded-2xl border border-white/10 glass-card p-3.5">
                   <div onClick={() => setActiveRoom(r)} className="flex-1 cursor-pointer">
                     <div className="flex items-center gap-1.5">
                       <p className="text-sm font-bold text-white">{r.title}</p>
@@ -591,13 +596,18 @@ export default function App() {
         )}
 
         {tab === 'community' && (
+                    <div className="glass-card rounded-3xl p-4">
+            <h2 className="font-serif-display text-3xl text-white">Study <span className="italic text-purple-300">Feed</span></h2>
+            <p className="text-xs text-slate-400">Share daily milestones with Sri Lankan & Global students.</p>
+          </div>
+
           <div className="space-y-3">
             <div className="flex gap-2">
               <input value={postIn} onChange={(e) => setPostIn(e.target.value)} placeholder="Share your study milestone or review..." className="flex-1 rounded-2xl border border-white/10 bg-[#0C1224] px-3.5 py-2.5 text-xs text-white" />
               <button onClick={() => { if (postIn.trim()) { setPosts([{ id: String(Date.now()), author: `${sessionUser.name}${isPro ? ' 👑' : ''}`, text: postIn, likes: 1 }, ...posts]); setPostIn(''); } }} className="rounded-2xl bg-indigo-500 px-4 text-xs font-bold">Post</button>
             </div>
             {posts.map((p) => (
-              <div key={p.id} className="rounded-2xl border border-white/10 bg-[#0C1224] p-4 text-xs">
+              <div key={p.id} className="rounded-2xl border border-white/10 glass-card p-4 text-xs">
                 <p className="font-bold text-indigo-300">{p.author}</p>
                 <p className="mt-1.5 text-slate-200">{p.text}</p>
                 <button onClick={() => setPosts(posts.map((x) => x.id === p.id ? { ...x, likes: x.likes + 1 } : x))} className="mt-2.5 rounded-full bg-white/5 px-3 py-1 text-[11px] text-rose-300">❤️ {p.likes}</button>
@@ -623,7 +633,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-[#0C1224] p-4 text-xs space-y-2">
+            <div className="rounded-2xl border border-white/10 glass-card p-4 text-xs space-y-2">
               {[
                 { r: '#4', n: 'Tharushi_OL 👑', h: '342:10', s: 27 },
                 { r: '#5', n: 'Dinesh_Med', h: '318:50', s: 19 },
@@ -640,7 +650,7 @@ export default function App() {
 
         {tab === 'you' && (
           <div className="space-y-4">
-            <div className="rounded-3xl border border-white/10 bg-[#0C1224] p-5">
+            <div className="rounded-3xl border border-white/10 glass-card p-5">
               <div className="flex items-center gap-4">
                 <label className="relative flex h-16 w-16 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-indigo-400 bg-indigo-950 text-3xl">
                   {photoUrl ? <img src={photoUrl} alt="Profile" className="h-full w-full object-cover" /> : avatar}
@@ -662,7 +672,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-[#0C1224] p-4 text-xs">
+            <div className="rounded-2xl border border-white/10 glass-card p-4 text-xs">
               <p className="mb-2 font-bold text-slate-300">🎖️ Unlockable Titles (Tap to Equip)</p>
               <div className="flex flex-wrap gap-1.5">
                 {['Academic Weapon', 'Midnight Oil Burner', 'Early Bird', 'Streak Sentinel', 'Centurion 100h', 'Camera Champ'].map((tl) => (
@@ -670,6 +680,17 @@ export default function App() {
                 ))}
               </div>
             </div>
+                      <div className="glass-card rounded-3xl p-4 text-xs">
+            <p className="font-serif-display text-2xl text-white">⭐ Member <span className="italic text-amber-300">Review</span></p>
+            <p className="mt-0.5 text-[11px] text-slate-400">Share your VeloStudy experience on the public showcase.</p>
+            <button
+              onClick={() => (isPro || isAdmin ? setPosts([{ id: Date.now(), author: `${sessionUser.name} 👑`, text: '⭐ 5.0 Verified Pro Review: Best calm study platform for A/L & University focus!', likes: 1 }, ...posts]) : setShowProModal(true))}
+              className="neon-btn mt-3 w-full rounded-2xl py-2.5 font-extrabold text-white"
+            >
+              {isPro || isAdmin ? '✨ Post Verified 5★ Review' : '🔒 Upgrade to Pro to Review'}
+            </button>
+          </div>
+
 
             <button onClick={() => supabase.auth.signOut()} className="flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-500/20 bg-rose-950/20 py-3 text-xs font-bold text-rose-300">
               <LogOut className="h-4 w-4" /> Sign Out
