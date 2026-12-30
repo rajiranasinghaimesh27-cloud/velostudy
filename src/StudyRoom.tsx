@@ -166,13 +166,14 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
   };
 
 
-  const shareWhatsApp = async () => {
-    const text = `Join my VeloStudy room "${room.title}"${room.pin ? ` (PIN: ${room.pin})` : ''} & study together! 📚✨\nhttps://workers.dev`;
-    if (navigator.share) {
-      try { await navigator.share({ title: room.title, text }); return; } catch {}
-    }
-    window.open(`https://whatsapp.com{encodeURIComponent(text)}`, '_blank');
+    const shareWhatsApp = () => {
+    const url = window.location.origin;
+    const text = `Join my VeloStudy room "${room.name}"${room.pin ? ` (PIN: ${room.pin})` : ''} & study together! ${url}`;
+    navigator.clipboard?.writeText(text);
+        window.open(`https://whatsapp.com{encodeURIComponent(text)}`, '_blank');
+
   };
+
 
   const ytId = aMode === 'group' ? gYt : pYt;
 
@@ -197,7 +198,7 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
           const goalMins = Math.max(60, dailyGoalHrs * 60);
           const pct = Math.min(100, Math.round((totalMins / goalMins) * 100));
           return (
-            <div className="mx-auto max-w-md rounded-2xl border border-indigo-500/25 glass-card p-3.5 text-xs">
+            <div className="mx-auto max-w-5xl rounded-2xl border border-indigo-500/25 glass-card p-3.5 text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-indigo-300">🎯 Daily Goal: {Math.floor(totalMins / 60)}h {totalMins % 60}m / {dailyGoalHrs}h ({pct}%)</span>
                 <div className="flex items-center gap-1">
@@ -213,7 +214,7 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
           );
         })()}
 
-                <div className="glass-card mx-auto max-w-md rounded-3xl p-5 text-center">
+                <div className="glass-card mx-auto max-w-5xl rounded-3xl p-5 text-center">
           <div className="mb-3 flex justify-center gap-2">
             {[25, 50, 90].map((m) => (
               <button
