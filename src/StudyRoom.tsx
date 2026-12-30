@@ -166,13 +166,24 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
   };
 
 
-    const shareWhatsApp = () => {
-    const url = window.location.origin;
-    const text = `Join my VeloStudy room "${room.name}"${room.pin ? ` (PIN: ${room.pin})` : ''} & study together! ${url}`;
-    navigator.clipboard?.writeText(text);
-                window.open('https://whatsapp.com' + encodeURIComponent(text), '_blank');
+      const [showShareModal, setShowShareModal] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
+  const shareText = `Join my VeloStudy room "${room.name}"${room.pin ? ` (PIN: ${room.pin})` : ''} & study together!`;
+  const shareUrl = window.location.origin;
+
+  const handleNativeShare = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `VeloStudy — ${room.name}`, text: shareText, url: shareUrl });
+        return;
+      } catch (err: any) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    setShowShareModal(true);
   };
+
 
 
   const ytId = aMode === 'group' ? gYt : pYt;
@@ -185,11 +196,31 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
           <h2 className="text-sm font-bold">{room.title}</h2>
           <p className="text-[11px] text-slate-400">{PEERS.length + 1} studying {room.pin ? `• PIN: ${room.pin}` : ''}</p>
         </div>
+              {showShareModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="glass-card w-full max-w-sm rounded-3xl p-5 text-xs">
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="font-serif-display text-2xl text-white">Share <span className="italic text-indigo-300">Study Room</span></h3>
+              <button onClick={() => setShowShareModal(false)} className="rounded-full bg-white/10 p-1.5 hover:bg-white/20"><X className="h-4 w-4" /></button>
+            </div>
+            <p className="mb-4 rounded-xl bg-white/5 p-3 text-slate-300">{shareText}</p>
+            <div className="grid grid-cols-2 gap-2 font-bold">
+              <a href={'https://whatsapp.com' + encodeURIComponent(shareText + ' ' + shareUrl)} target="_blank" rel="noreferrer" className="rounded-xl bg-emerald-500/20 py-2.5 text-center text-emerald-300 hover:bg-emerald-500/30">WhatsApp</a>
+              <a href={'https://t.me' + encodeURIComponent(shareUrl) + '&text=' + encodeURIComponent(shareText)} target="_blank" rel="noreferrer" className="rounded-xl bg-sky-500/20 py-2.5 text-center text-sky-300 hover:bg-sky-500/30">Telegram</a>
+              <a href={'https://facebook.com' + encodeURIComponent(shareUrl)} target="_blank" rel="noreferrer" className="rounded-xl bg-indigo-500/20 py-2.5 text-center text-indigo-300 hover:bg-indigo-500/30">Facebook</a>
+              <button onClick={() => { navigator.clipboard?.writeText(shareText + ' ' + shareUrl); setCopiedLink(true); setTimeout(() => setCopiedLink(false), 2000); }} className="rounded-xl bg-white/10 py-2.5 text-white hover:bg-white/20">
+                {copiedLink ? '✓ Copied!' : '📋 Copy Link'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
         <div className="flex gap-1.5">
           <button onClick={() => setView(view === 'bubbles' ? 'grid' : 'bubbles')} className="flex items-center gap-1 rounded-full bg-indigo-500/20 px-3 py-1.5 text-xs font-semibold text-indigo-300">
             {view === 'bubbles' ? <><LayoutGrid className="h-3.5 w-3.5" /> Grid</> : <><Users className="h-3.5 w-3.5" /> Bubbles</>}
           </button>
-          <button onClick={shareWhatsApp} className="rounded-full bg-emerald-500/20 p-2 text-emerald-400" title="Share Room Link"><Share2 className="h-4 w-4" /></button>
+          <button onClick={handleNativeShare} className="rounded-full bg-emerald-500/20 p-2 text-emerald-400" title="Share Room Link"><Share2 className="h-4 w-4" /></button>
         </div>
       </div>
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
