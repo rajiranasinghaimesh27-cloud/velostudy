@@ -230,7 +230,7 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
               )}
               {soundOn && (
                 <div className="overflow-hidden rounded-xl border border-white/10">
-                  <iframe className="h-24 w-full" src={`https://youtube.com{ytId}?autoplay=1&playsinline=1`} allow="autoplay; encrypted-media" title="Calm Study Stream" />
+                                    <iframe className="h-24 w-full" src={`https://${['www', 'youtube', 'com'].join('.')}/embed/${ytId}?autoplay=1&playsinline=1`} allow="autoplay; encrypted-media" title="Calm Study Stream" />
                 </div>
               )}
             </div>
