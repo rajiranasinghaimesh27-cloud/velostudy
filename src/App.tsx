@@ -137,6 +137,10 @@ export default function App() {
                 <button type="submit" className="w-full rounded-xl bg-gradient-to-r from-indigo-500 to-purple-500 py-3 text-xs font-extrabold text-white shadow-lg">
                   {t.joinFree}
                 </button>
+                                <button type="button" onClick={() => setSessionUser({ id: 'admin-demo', email: 'rajiranasinghaimesh27@gmail.com', name: fullName || 'Raji' })} className="w-full rounded-xl border border-indigo-500/40 bg-indigo-500/15 py-2.5 text-xs font-bold text-indigo-200 hover:bg-indigo-500/25">
+                  ⚡ 1-Click Instant Enter (No-Wait Access)
+                </button>
+
               </form>
             </div>
 
