@@ -54,6 +54,8 @@ export default function App() {
   const [showNotifs, setShowNotifs] = useState(false);
     const [showPass, setShowPass] = useState(false);
   const [showStreakModal, setShowStreakModal] = useState(false);
+  const [chartRange, setChartRange] = useState<'week' | 'month' | 'year'>('week');
+  const [showTitles, setShowTitles] = useState(true);
 
   const [showAi, setShowAi] = useState(false);
   const [aiPrompt, setAiPrompt] = useState('');
@@ -306,17 +308,131 @@ export default function App() {
               </button>
             </div>
 
-            <div className="rounded-3xl border border-indigo-500/20 bg-gradient-to-br from-[#111936] to-[#0B1021] p-5">
-              <div className="flex items-center justify-between text-xs text-slate-400">
-                <span>7-Day Focus Summary (Thu – Wed)</span>
-                <button onClick={() => setShowReportModal(true)} className="font-bold text-indigo-300">📊 View Report →</button>
+                      <div className="rounded-3xl border border-white/10 bg-[#0D1326] p-5 shadow-xl">
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="text-xs font-medium text-slate-400">
+                  {chartRange === 'week' ? 'This week' : chartRange === 'month' ? 'This month' : 'This year'}
+                </p>
+                <p className="text-[11px] text-slate-500">Total focus time</p>
+                <div className="mt-1 flex items-center gap-3">
+                  <span className="font-mono text-3xl font-extrabold tracking-tight text-white">
+                    {chartRange === 'week'
+                      ? `${String(Math.floor(weekMins / 60)).padStart(2, '0')}:${String(weekMins % 60).padStart(2, '0')}`
+                      : chartRange === 'month'
+                      ? '42:15'
+                      : '318:40'}
+                  </span>
+                  <div className="flex rounded-xl bg-white/5 p-1 text-[11px] font-semibold">
+                    {(['week', 'month', 'year'] as const).map((r) => (
+                      <button
+                        key={r}
+                        onClick={() => setChartRange(r)}
+                        className={`rounded-lg px-2.5 py-1 capitalize transition ${
+                          chartRange === r ? 'bg-white/15 text-white shadow' : 'text-slate-400'
+                        }`}
+                      >
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
-              <div className="mt-3 grid grid-cols-3 gap-3 text-center">
-                <div className="rounded-2xl bg-white/5 p-3"><p className="text-[11px] text-slate-400">Total Focus</p><p className="mt-1 font-mono text-lg font-bold text-white">18h 40m</p></div>
-                <div className="rounded-2xl bg-white/5 p-3"><p className="text-[11px] text-slate-400">Avg / Day</p><p className="mt-1 font-mono text-lg font-bold text-emerald-400">2h 40m</p></div>
-                <div className="rounded-2xl bg-white/5 p-3"><p className="text-[11px] text-slate-400">Rank</p><p className="mt-1 font-mono text-lg font-bold text-amber-300">#14</p></div>
+              <button onClick={() => setShowReportModal(true)} className="rounded-xl bg-indigo-500/20 px-2.5 py-1 text-[11px] font-bold text-indigo-300">
+                📄 Report
+              </button>
+            </div>
+
+            <div className="relative mt-4 h-40 w-full">
+              <svg viewBox="0 0 350 130" className="h-full w-full overflow-visible">
+                <defs>
+                  <linearGradient id="waveStroke" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#6366f1" />
+                    <stop offset="50%" stopColor="#c084fc" />
+                    <stop offset="100%" stopColor="#f472b6" />
+                  </linearGradient>
+                  <linearGradient id="waveFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#a855f7" stopOpacity="0.28" />
+                    <stop offset="100%" stopColor="#a855f7" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d={
+                    chartRange === 'week'
+                      ? 'M 10,115 C 60,115 95,112 125,75 C 150,42 162,15 175,15 C 188,15 202,55 225,112 C 255,115 300,115 335,110 L 335,125 L 10,125 Z'
+                      : chartRange === 'month'
+                      ? 'M 10,105 C 70,80 110,95 165,45 C 215,15 265,65 335,35 L 335,125 L 10,125 Z'
+                      : 'M 10,110 C 80,95 140,60 205,50 C 260,40 300,20 335,18 L 335,125 L 10,125 Z'
+                  }
+                  fill="url(#waveFill)"
+                />
+                <path
+                  d={
+                    chartRange === 'week'
+                      ? 'M 10,115 C 60,115 95,112 125,75 C 150,42 162,15 175,15 C 188,15 202,55 225,112 C 255,115 300,115 335,110'
+                      : chartRange === 'month'
+                      ? 'M 10,105 C 70,80 110,95 165,45 C 215,15 265,65 335,35'
+                      : 'M 10,110 C 80,95 140,60 205,50 C 260,40 300,20 335,18'
+                  }
+                  fill="none"
+                  stroke="url(#waveStroke)"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                />
+                <circle cx="335" cy={chartRange === 'week' ? 110 : chartRange === 'month' ? 35 : 18} r="6" fill="#ffffff" />
+                <circle cx="335" cy={chartRange === 'week' ? 110 : chartRange === 'month' ? 35 : 18} r="11" fill="#f472b6" fillOpacity="0.3" />
+              </svg>
+              <span className="absolute right-0 top-20 rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                {todayMins}m
+              </span>
+            </div>
+
+            <div className="mt-1 grid grid-cols-7 text-center text-[11px] font-semibold text-slate-400">
+              {['Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed'].map((d, i) => (
+                <span key={d} className={i === 6 ? 'rounded-lg bg-white/10 py-0.5 text-white' : 'py-0.5'}>
+                  {d}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-3xl border border-white/10 bg-[#0D1326] p-4">
+            <div className="mb-2.5 flex items-center justify-between">
+              <h3 className="text-sm font-bold text-white">Recent Achievements</h3>
+              <button onClick={() => setTab('you')} className="text-xs font-semibold text-slate-400 hover:text-white">
+                View all ›
+              </button>
+            </div>
+            <div className="flex items-center gap-3 rounded-2xl border border-white/5 bg-[#131B34] p-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/15 text-xl">⚔️</div>
+              <div>
+                <p className="text-xs font-bold text-amber-300">Academic Weapon</p>
+                <p className="text-[11px] text-slate-400">4+ hours of focused study in a single day.</p>
               </div>
             </div>
+          </div>
+
+          <div className="rounded-3xl border border-white/10 bg-[#0D1326] p-4">
+            <button onClick={() => setShowTitles(!showTitles)} className="flex w-full items-center justify-between text-left">
+              <div>
+                <h3 className="text-sm font-bold text-white">Progression & Titles</h3>
+                <p className="text-[11px] text-slate-400">{titleBadge} • Level {Math.max(1, Math.floor(xp / 100))}</p>
+              </div>
+              <span className="rounded-lg bg-white/5 px-2 py-1 text-xs text-slate-300">{showTitles ? '⌃' : '⌄'}</span>
+            </button>
+            {showTitles && (
+              <div className="mt-3 grid grid-cols-2 gap-2.5">
+                <div className="rounded-2xl border border-white/5 bg-[#131B34] p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">LEVEL</p>
+                  <p className="mt-1 text-xl font-black text-white">{Math.max(1, Math.floor(xp / 100))}</p>
+                </div>
+                <div className="rounded-2xl border border-white/5 bg-[#131B34] p-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">VELO COINS</p>
+                  <p className="mt-1 text-xl font-black text-amber-400">🪙 {xp}</p>
+                </div>
+              </div>
+            )}
+          </div>
+
 
             <div className="rounded-2xl border border-white/10 bg-[#0C1224] p-4">
               <h3 className="text-xs font-bold text-slate-300">👥 Study Friends</h3>
