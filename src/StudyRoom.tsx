@@ -197,7 +197,7 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
           const goalMins = Math.max(60, dailyGoalHrs * 60);
           const pct = Math.min(100, Math.round((totalMins / goalMins) * 100));
           return (
-            <div className="mx-auto max-w-md rounded-2xl border border-indigo-500/25 bg-[#0C1224] p-3.5 text-xs">
+            <div className="mx-auto max-w-md rounded-2xl border border-indigo-500/25 glass-card p-3.5 text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-indigo-300">🎯 Daily Goal: {Math.floor(totalMins / 60)}h {totalMins % 60}m / {dailyGoalHrs}h ({pct}%)</span>
                 <div className="flex items-center gap-1">
@@ -213,17 +213,74 @@ export default function StudyRoom({ room, user, onExit, onOpenPro }: Props) {
           );
         })()}
 
-        <div className="mx-auto max-w-md rounded-3xl border border-white/10 bg-[#0C1224] p-5 text-center">
-          <div className="mb-2 flex justify-center gap-2">
-            {[25, 50, 90].map((m) => <button key={m} onClick={() => { setPreset(m); setSecs(m * 60); setRun(true); }} className={`rounded-full px-3 py-1 text-xs font-semibold ${preset === m ? 'bg-indigo-500 text-white' : 'bg-white/5 text-slate-400'}`}>{m}m</button>)}
+                <div className="glass-card mx-auto max-w-md rounded-3xl p-5 text-center">
+          <div className="mb-3 flex justify-center gap-2">
+            {[25, 50, 90].map((m) => (
+              <button
+                key={m}
+                onClick={() => { setPreset(m); setSecs(m * 60); setRun(true); }}
+                className={`rounded-full px-3.5 py-1 text-xs font-bold transition ${preset === m ? 'bg-indigo-500 text-white shadow' : 'bg-white/5 text-slate-400 hover:text-white'}`}
+              >
+                {m}m
+              </button>
+            ))}
           </div>
-          <div className="my-2 font-mono text-5xl font-bold">{String(Math.floor(secs / 60)).padStart(2, '0')}:{String(secs % 60).padStart(2, '0')}</div>
-          <input value={subj} onChange={(e) => setSubj(e.target.value)} className="mx-auto mb-3 block w-52 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-center text-xs text-indigo-200" />
+
+          <div className="relative mx-auto my-2 flex h-44 w-44 items-center justify-center">
+            <svg className="h-full w-full -rotate-90" viewBox="0 0 160 160">
+              <defs>
+                <linearGradient id="timerRing" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#6366f1" />
+                  <stop offset="50%" stopColor="#a855f7" />
+                  <stop offset="100%" stopColor="#ec4899" />
+                </linearGradient>
+              </defs>
+              <circle cx="80" cy="80" r="68" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="8" />
+              <circle
+                cx="80"
+                cy="80"
+                r="68"
+                fill="none"
+                stroke="url(#timerRing)"
+                strokeWidth="8"
+                strokeLinecap="round"
+                strokeDasharray={427}
+                strokeDashoffset={427 - (427 * Math.max(0, secs)) / Math.max(1, preset * 60)}
+              />
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <span className="font-mono text-4xl font-extrabold tracking-tight text-white">
+                {String(Math.floor(secs / 60)).padStart(2, '0')}:{String(secs % 60).padStart(2, '0')}
+              </span>
+              <span className="mt-1 text-[10px] font-bold uppercase tracking-widest text-indigo-300">
+                {run ? '● Deep Focus' : 'Paused'}
+              </span>
+            </div>
+          </div>
+
+          <input
+            value={subj}
+            onChange={(e) => setSubj(e.target.value)}
+            className="mx-auto mb-3.5 block w-56 rounded-xl border border-white/10 bg-[#050814]/80 px-3 py-1.5 text-center text-xs font-semibold text-indigo-200 focus:border-indigo-400 focus:outline-none"
+          />
+
           <div className="flex justify-center gap-3">
-            <button onClick={() => setRun(!run)} className="flex items-center gap-1 rounded-full bg-indigo-500 px-5 py-2 text-xs font-bold">{run ? <><Pause className="h-3.5 w-3.5" /> Pause</> : <><Play className="h-3.5 w-3.5" /> Resume</>}</button>
-            <button onClick={() => { setSecs(preset * 60); setRun(false); }} className="rounded-full bg-white/5 p-2 text-slate-400"><RotateCcw className="h-4 w-4" /></button>
+            <button
+              onClick={() => setRun(!run)}
+              className="neon-btn flex items-center gap-1.5 rounded-full px-6 py-2.5 text-xs font-extrabold text-white transition hover:opacity-95"
+            >
+              {run ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              {run ? 'Pause' : 'Start Focus'}
+            </button>
+            <button
+              onClick={() => { setSecs(preset * 60); setRun(false); }}
+              className="rounded-full border border-white/10 bg-white/5 p-2.5 text-slate-300 transition hover:bg-white/10"
+            >
+              <RefreshCw className="h-4 w-4" />
+            </button>
           </div>
         </div>
+
 
         {view === 'bubbles' ? (
           <div className="mx-auto grid max-w-md grid-cols-3 gap-4">
